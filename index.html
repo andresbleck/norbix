@@ -824,8 +824,14 @@ const num=v=>{
   else if(/^-?\d{1,3}(\.\d{3})+$/.test(s))s=s.replace(/\./g,'');
   const n=parseFloat(s);return isFinite(n)?n:0;
 };
-// número guardado → texto para un campo (decimal con coma)
-const aStr=n=>String(n).replace('.',',');
+// lo que se tipea en un campo numérico: se ignoran los puntos y se agregan los de miles (10000 → 10.000; 1780,85 → 1.780,85)
+const fmtIn=v=>{
+  let s=String(v??'').replace(/[^\d,-]/g,'');const neg=s[0]==='-';s=s.replace(/-/g,'');
+  const i=s.indexOf(','),ent=(i<0?s:s.slice(0,i)).replace(/^0+(?=\d)/,'').replace(/\B(?=(\d{3})+(?!\d))/g,'.');
+  return (neg?'-':'')+ent+(i<0?'':','+s.slice(i+1).replace(/,/g,''));
+};
+// número guardado → texto para un campo
+const aStr=n=>fmtIn(String(n).replace('.',','));
 const clean=s=>String(s||'').replace(/[;\n\r]/g,',');
 
 function isFx(t){return t==='compra'||t==='venta'}
@@ -978,7 +984,8 @@ function load(){
   }
   return seed();
 }
-const blankForm=(o={})=>Object.assign({tipo:'compra',moneda:'USD',monto:'',precio:'',cc:false,com:'',cuenta:false,clienteId:'',tasa:'',meses:'1',vto:'',loanId:'',chequeId:'',sub:'gasto',vend:'',comPct:'',nota:'',editId:''},o);
+const NUMF=['monto','precio','com','tasa','meses','comPct'];
+const blankForm=(o={})=>{const f=Object.assign({tipo:'compra',moneda:'USD',monto:'',precio:'',cc:false,com:'',cuenta:false,clienteId:'',tasa:'',meses:'1',vto:'',loanId:'',chequeId:'',sub:'gasto',vend:'',comPct:'',nota:'',editId:''},o);NUMF.forEach(k=>f[k]=fmtIn(f[k]));return f};
 
 const txToForm=tx=>{const im=imputs(tx);return {editId:tx.id,tipo:tx.tipo,clienteId:tx.clienteId,moneda:tx.moneda,monto:aStr(tx.monto),precio:isFx(tx.tipo)?aStr(tx.precio):'',cc:!!tx.cc,com:tx.com?aStr(tx.com):'',cuenta:!!tx.cuenta,tasa:tx.tasa!=null?aStr(tx.tasa):'',meses:aStr(tx.meses||1),vto:tx.vto||'',loanId:tx.tipo==='pago'?(im.length===1?im[0].loanId:im.length?'':'cc'):'',chequeId:tx.chequeId||'',sub:tx.sub||'gasto',vend:tx.vend||'',comPct:tx.comPct!=null?aStr(tx.comPct):'',nota:tx.nota||''}};
 const CAMPOS=[['clienteId','cliente'],['moneda','moneda'],['monto','monto'],['precio','precio'],['com','comisión'],['tasa','tasa'],['meses','meses'],['vto','vencimiento'],['sub','concepto'],['vend','vendedor'],['comPct','comisión vendedor %'],['cuenta','cuenta corriente'],['cc','cara chica'],['nota','nota']];
@@ -1159,7 +1166,7 @@ class Component extends DCLogic {
     const ctaRows=S.clients.filter(c=>Math.abs(saldo[c.id]||0)>0.5).sort((a,b)=>saldo[b.id]-saldo[a.id]).map(c=>{const v=saldo[c.id];return {name:c.name,l:v>0?'Te debe':'Le debés',pagoL:v>0?'Registrar cobro':'Pagarle',saldo:money(Math.abs(v)),color:v>0?'#ef6b5e':'#4cc38a',go:()=>this.setState({view:'clientes',selClient:c.id}),pago:()=>this.openOp(v>0?{tipo:'pago',clienteId:c.id,monto:String(Math.round(v))}:{tipo:'pagoent',clienteId:c.id,monto:String(Math.round(-v))})}});
     const vencido=loans.filter(l=>l.abierto&&l.vence<now).reduce((a,l)=>a+l.rest,0);
     // caja
-    const arqRows=ALL.map(m=>{const raw=S.arqIn[m]??'';const dif=raw===''?null:num(raw)-caja[m];return {m,sis:money(caja[m],m),val:raw,set:e=>{const v=e.target.value;this.setState(s=>({arqIn:Object.assign({},s.arqIn,{[m]:v})}))},dif:dif==null?'—':Math.abs(dif)<0.5?'OK':(dif>0?'+':'')+money(dif,m),difColor:dif==null?'#5f6670':Math.abs(dif)<0.5?'#4cc38a':'#ef6b5e'}});
+    const arqRows=ALL.map(m=>{const raw=S.arqIn[m]??'';const dif=raw===''?null:num(raw)-caja[m];return {m,sis:money(caja[m],m),val:raw,set:e=>{const v=fmtIn(e.target.value);this.setState(s=>({arqIn:Object.assign({},s.arqIn,{[m]:v})}))},dif:dif==null?'—':Math.abs(dif)<0.5?'OK':(dif>0?'+':'')+money(dif,m),difColor:dif==null?'#5f6670':Math.abs(dif)<0.5?'#4cc38a':'#ef6b5e'}});
     const saveArqueo=adj=>()=>{
       const rows=ALL.filter(m=>(S.arqIn[m]??'')!=='').map(m=>({m,dif:num(S.arqIn[m])-caja[m]}));
       if(!rows.length){this.flash('Cargá al menos una moneda contada');return}
@@ -1219,7 +1226,7 @@ class Component extends DCLogic {
     const mov={abierto:!!mSel,m:mSel||'',ini:money(iniM,mSel||'ARS'),ing:'+'+money(ingM,mSel||'ARS'),egr:money(egrM,mSel||'ARS'),saldo:money(sM,mSel||'ARS'),rows:movRows,vacio:!movRows.length,cerrar:()=>this.setState({monedaSel:null})};
     // cotizaciones
     const dr=S.rateDraft||Object.fromEntries(CUR.map(m=>[m,{c:aStr(S.rates[m].c),v:aStr(S.rates[m].v)}]));
-    const setDr=(m,k)=>e=>{const v=e.target.value;this.setState(s=>{const cur=s.rateDraft||Object.fromEntries(CUR.map(x=>[x,{c:aStr(s.rates[x].c),v:aStr(s.rates[x].v)}]));return {rateDraft:Object.assign({},cur,{[m]:Object.assign({},cur[m],{[k]:v})})}})};
+    const setDr=(m,k)=>e=>{const v=fmtIn(e.target.value);this.setState(s=>{const cur=s.rateDraft||Object.fromEntries(CUR.map(x=>[x,{c:aStr(s.rates[x].c),v:aStr(s.rates[x].v)}]));return {rateDraft:Object.assign({},cur,{[m]:Object.assign({},cur[m],{[k]:v})})}})};
     const draftRows=CUR.map(m=>({m,c:dr[m].c,v:dr[m].v,setC:setDr(m,'c'),setV:setDr(m,'v'),spread:fmt2(num(dr[m].v)-num(dr[m].c))}));
     const saveRates=()=>{
       const rates=Object.fromEntries(CUR.map(m=>[m,{c:num(dr[m].c),v:num(dr[m].v)}]));
@@ -1251,7 +1258,7 @@ class Component extends DCLogic {
     };
     // form
     const F=S.form,setF=o=>this.setState(s=>({form:Object.assign({},s.form,o)}));
-    const on={};['monto','precio','com','clienteId','tasa','meses','vto','loanId','chequeId','sub','vend','comPct','nota'].forEach(k=>on[k]=e=>setF({[k]:e.target.value}));
+    const on={};['monto','precio','com','clienteId','tasa','meses','vto','loanId','chequeId','sub','vend','comPct','nota'].forEach(k=>on[k]=e=>setF({[k]:NUMF.includes(k)?fmtIn(e.target.value):e.target.value}));
     on.moneda=e=>setF({moneda:e.target.value,precio:''});on.cc=e=>setF({cc:e.target.checked,precio:''});on.cuenta=e=>setF({cuenta:e.target.checked});
     const tipoBtns=TIPOS.map(t=>{const a=F.tipo===t.k;return {l:t.l,bg:a?'#262b31':'transparent',bd:a?t.c:'#262b31',fg:a?'#e8eaed':'#9aa1aa',go:()=>setF({tipo:t.k,precio:'',tasa:'',com:'',cuenta:false,loanId:'',chequeId:'',moneda:t.k==='caja'?'ARS':F.moneda==='ARS'?'USD':F.moneda})}});
     const Dx=S.modal&&F.editId?derive(Object.assign({},S,{txs:S.txs.filter(t=>t.id!==F.editId)})):D;
@@ -1298,8 +1305,8 @@ class Component extends DCLogic {
     const clearAll=()=>this.setState({inicio:Object.fromEntries(ALL.map(m=>[m,'']).concat(CUR.map(m=>['c_'+m,'']))),modal:false,monedaSel:null});
     const I=S.inicio,iniErr=!I?'':ALL.some(m=>num(I[m])<0)?'Los saldos no pueden ser negativos':CUR.some(m=>num(I['c_'+m])<0)?'El costo no puede ser negativo':'';
     const inicio={abierto:!!I,err:iniErr,bg:iniErr?'#6b3a34':'#ef6b5e',cerrar:()=>this.setState({inicio:null}),
-      rows:I?ALL.map((m,i)=>({m,nombre:NOMBRE[m],sym:SYM[m],val:I[m],first:i===0,set:e=>{const v=e.target.value;this.setState(s=>({inicio:Object.assign({},s.inicio,{[m]:v})}))},
-        hasCosto:m!=='ARS',costo:I['c_'+m]??'',costoPh:m!=='ARS'?fmt2(S.rates[m].c):'',setCosto:e=>{const v=e.target.value;this.setState(s=>({inicio:Object.assign({},s.inicio,{['c_'+m]:v})}))}})):[],
+      rows:I?ALL.map((m,i)=>({m,nombre:NOMBRE[m],sym:SYM[m],val:I[m],first:i===0,set:e=>{const v=fmtIn(e.target.value);this.setState(s=>({inicio:Object.assign({},s.inicio,{[m]:v})}))},
+        hasCosto:m!=='ARS',costo:I['c_'+m]??'',costoPh:m!=='ARS'?fmt2(S.rates[m].c):'',setCosto:e=>{const v=fmtIn(e.target.value);this.setState(s=>({inicio:Object.assign({},s.inicio,{['c_'+m]:v})}))}})):[],
       confirmar:()=>{
         if(iniErr)return;
         this.setState({clients:[],txs:[],arqueos:[],cajaInicial:Object.fromEntries(ALL.map(m=>[m,num(I[m])])),costoInicial:Object.fromEntries(CUR.map(m=>[m,num(I['c_'+m])||S.rates[m].c])),rateLog:[{ts:Date.now(),txt:'Cotizaciones iniciales'}],selClient:'',arqIn:{},rateDraft:null,demo:false,inicio:null});
@@ -1324,7 +1331,7 @@ class Component extends DCLogic {
       loanRows:loans,ctaRows,
       arqRows,saveArqueo:saveArqueo(false),saveArqueoAdj:saveArqueo(true),arqHist,arqEmpty:!S.arqueos.length,
       vend,vendRows,vendOpts:(S.vendedores||[]).map(v=>({id:v.id,name:v.name})),cartRows,cartEmpty:!cartera.length,cartera:money(cartera.reduce((a,c)=>a+c.monto,0)),
-      draftRows,ccDraft:S.ccDraft??aStr(S.ccDesc),setCcDraft:e=>this.setState({ccDraft:e.target.value}),saveRates,rateLog:S.rateLog.map(h=>({t:ddmm(h.ts)+' '+hhmm(h.ts),txt:h.txt})),
+      draftRows,ccDraft:S.ccDraft??aStr(S.ccDesc),setCcDraft:e=>this.setState({ccDraft:fmtIn(e.target.value)}),saveRates,rateLog:S.rateLog.map(h=>({t:ddmm(h.ts)+' '+hhmm(h.ts),txt:h.txt})),
       months,bars,barMax:money(mx),byTipo,volRows,topCli,
       repKpis:[{l:'GANANCIA DEL MES',v:money(rGan),color:rGan<0?'#ef6b5e':'#4cc38a'},{l:'GASTOS Y DIF. DE CAJA',v:money(rRes),color:rRes<0?'#ef6b5e':'#e8eaed'},{l:'RESULTADO NETO',v:money(rGan+rRes),color:rGan+rRes<0?'#ef6b5e':'#4cc38a'},{l:'OPERACIONES',v:String(rTx.length),color:'#e8eaed'},{l:'PROMEDIO POR DÍA CON OPERACIONES',v:money(rGan/Math.max(1,perDay.filter(x=>x!==0).length)),color:'#e8eaed'}],
       modalOpen:S.modal,closeModal:()=>this.setState({modal:false}),form:F,on,tipoBtns,clientOpts:S.clients.filter(c=>!c.archivado||c.id===F.clienteId),quickClientOpen:!!S.quickClient,quickClientL:S.quickClient?'Cancelar':'+ Nuevo cliente',toggleQuickClient:()=>this.setState(s=>({quickClient:!s.quickClient,newClient:''})),ccLabel:'Billete cara chica (−'+S.ccDesc+'%)',f,saveOp,toast:S.toast
