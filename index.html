@@ -1,0 +1,1330 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0f1114;color:#e8eaed;font-family:'IBM Plex Sans',sans-serif;font-size:13px}
+a{color:#f2b544}a:hover{color:#ffd27a}
+input,select,button,textarea{font:inherit;color:inherit}
+input::placeholder{color:#5f6670}
+input[type=number]::-webkit-inner-spin-button{opacity:.3}
+::-webkit-scrollbar{width:8px;height:8px}::-webkit-scrollbar-thumb{background:#262b31;border-radius:4px}::-webkit-scrollbar-track{background:transparent}
+</style>
+</helmet>
+<div style="display:grid;grid-template-columns:216px minmax(0,1fr);height:100vh;overflow:hidden;background:#0f1114">
+
+<aside style="display:flex;flex-direction:column;gap:20px;padding:18px 12px;border-right:1px solid #22262b;background:#0c0e10;overflow:auto">
+  <div style="display:flex;align-items:baseline;gap:8px;padding:0 8px">
+    <span style="font:600 16px 'IBM Plex Mono',monospace;letter-spacing:.14em;color:#f2b544">NORBIX</span>
+    <span style="font:400 11px 'IBM Plex Mono',monospace;color:#5f6670">gestión</span>
+  </div>
+  <nav style="display:flex;flex-direction:column;gap:2px">
+    <sc-for list="{{ nav }}" as="n" hint-placeholder-count="7">
+      <button onClick="{{ n.go }}" style="display:flex;align-items:center;justify-content:space-between;width:100%;padding:8px 10px;border:0;border-radius:4px;background:{{ n.bg }};color:{{ n.fg }};cursor:pointer;text-align:left;font-size:13px"><span>{{ n.l }}</span><span style="font:11px 'IBM Plex Mono',monospace;color:#5f6670">{{ n.key }}</span></button>
+    </sc-for>
+  </nav>
+  <div style="display:flex;flex-direction:column;gap:6px;padding:12px 10px;border-top:1px solid #22262b">
+    <div style="display:flex;justify-content:space-between;font:500 10px 'IBM Plex Mono',monospace;letter-spacing:.1em;color:#5f6670"><span>COTIZ.</span><span>C / V</span></div>
+    <sc-for list="{{ ticker }}" as="t" hint-placeholder-count="4">
+      <div style="display:flex;justify-content:space-between;font:12px 'IBM Plex Mono',monospace"><span style="color:#9aa1aa">{{ t.m }}</span><span style="white-space:nowrap">{{ t.c }} / {{ t.v }}</span></div>
+    </sc-for>
+    <div style="font:11px 'IBM Plex Mono',monospace;color:#5f6670">act. {{ ratesAgo }}</div>
+  </div>
+  <div style="margin-top:auto;display:flex;flex-direction:column;gap:6px;padding:0 10px">
+    <div style="font:11px 'IBM Plex Mono',monospace;color:#5f6670;line-height:1.5">N nueva operación<br>1–7 secciones · Esc cerrar</div>
+    <div style="display:flex;gap:6px">
+      <button onClick="{{ exportBackup }}" style="flex:1;padding:6px 8px;border:1px solid #262b31;border-radius:4px;background:none;color:#9aa1aa;font-size:11px;cursor:pointer" style-hover="border-color:#9aa1aa">Guardar respaldo</button>
+      <button onClick="{{ importBackup }}" style="flex:1;padding:6px 8px;border:1px solid #262b31;border-radius:4px;background:none;color:#9aa1aa;font-size:11px;cursor:pointer" style-hover="border-color:#9aa1aa">Cargar respaldo</button>
+    </div>
+    <button onClick="{{ clearAll }}" style="align-self:flex-start;padding:0;border:0;background:none;color:#5f6670;font-size:11px;cursor:pointer;text-decoration:underline">Empezar de cero (sin datos)</button>
+    <button onClick="{{ resetData }}" style="align-self:flex-start;padding:0;border:0;background:none;color:#5f6670;font-size:11px;cursor:pointer;text-decoration:underline">Restablecer datos de ejemplo</button>
+  </div>
+</aside>
+
+<div style="display:flex;flex-direction:column;min-width:0;overflow:hidden">
+  <sc-if value="{{ saveErr }}" hint-placeholder-val="{{ false }}">
+    <div style="padding:9px 28px;background:#3a1714;border-bottom:1px solid #ef6b5e;color:#ffb4ab;font-size:12.5px">No se pudo guardar en este navegador. Descargá un respaldo ya (Guardar respaldo, abajo a la izquierda).</div>
+  </sc-if>
+  <sc-if value="{{ demo }}" hint-placeholder-val="{{ false }}">
+    <div style="display:flex;align-items:center;gap:12px;padding:9px 28px;background:#2a2312;border-bottom:1px solid #6b5a2e;color:#f2b544;font-size:12.5px">
+      <span style="flex:1">Datos de ejemplo: no cargues operaciones reales acá. Si esperabas ver tus datos, revisá que estés abriendo la misma dirección de siempre.</span>
+      <button onClick="{{ clearAll }}" style="flex:none;padding:5px 10px;border:1px solid #6b5a2e;border-radius:4px;background:none;color:#f2b544;cursor:pointer;font-size:12px" style-hover="border-color:#f2b544">Empezar de cero</button>
+    </div>
+  </sc-if>
+  <header style="display:flex;align-items:center;gap:16px;padding:14px 28px;border-bottom:1px solid #22262b">
+    <h1 style="margin:0;font-size:17px;font-weight:600">{{ title }}</h1>
+    <span style="font:12px 'IBM Plex Mono',monospace;color:#9aa1aa">{{ clock }}</span>
+    <div style="flex:1"></div>
+    <button onClick="{{ openOp }}" style="display:flex;align-items:center;gap:10px;padding:8px 14px;border:0;border-radius:4px;background:#f2b544;color:#17130a;font-weight:600;cursor:pointer" style-hover="background:#ffc85c">Nueva operación<span style="font:500 11px 'IBM Plex Mono',monospace;padding:1px 5px;border-radius:3px;background:rgba(0,0,0,.15)">N</span></button>
+  </header>
+
+  <main style="flex:1;overflow:auto;padding:24px 28px 40px">
+
+  <sc-if value="{{ v.resumen }}" hint-placeholder-val="{{ true }}">
+    <div style="display:flex;flex-direction:column;gap:20px;max-width:1280px">
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:1px;background:#15181c;border:1px solid #262b31;border-radius:6px;overflow:hidden">
+        <sc-for list="{{ kpis }}" as="k" hint-placeholder-count="4">
+          <div style="display:flex;flex-direction:column;gap:6px;padding:16px 18px;background:#15181c;box-shadow:1px 0 0 #262b31,0 1px 0 #262b31">
+            <span style="font:500 11px 'IBM Plex Mono',monospace;letter-spacing:.08em;color:#9aa1aa">{{ k.l }}</span>
+            <span style="font:500 22px 'IBM Plex Mono',monospace;white-space:nowrap;color:{{ k.color }}">{{ k.v }}</span>
+            <span style="font-size:12px;color:#9aa1aa">{{ k.sub }}</span>
+          </div>
+        </sc-for>
+      </div>
+
+      <section style="display:flex;flex-direction:column;gap:10px">
+        <div style="display:flex;flex-wrap:wrap;gap:6px 16px;justify-content:space-between;align-items:baseline">
+          <span style="font:500 11px 'IBM Plex Mono',monospace;letter-spacing:.08em;color:#9aa1aa">CAJA POR MONEDA <span style="letter-spacing:0;color:#5f6670">· tocá una para ver sus movimientos</span></span>
+          <span style="font:12px 'IBM Plex Mono',monospace;color:#9aa1aa;white-space:nowrap">Total equivalente <span style="color:#e8eaed">{{ totalEquiv }}</span></span>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px">
+          <sc-for list="{{ cajaCards }}" as="c" hint-placeholder-count="5">
+            <button onClick="{{ c.go }}" title="Ver movimientos" style="display:flex;flex-direction:column;gap:4px;padding:14px 16px;background:#15181c;border:1px solid #262b31;border-radius:6px;cursor:pointer;text-align:left" style-hover="border-color:#f2b544">
+              <span style="font:600 12px 'IBM Plex Mono',monospace;color:#f2b544">{{ c.m }}</span>
+              <span style="font:500 17px 'IBM Plex Mono',monospace;white-space:nowrap">{{ c.v }}</span>
+              <span style="font:11px 'IBM Plex Mono',monospace;color:#9aa1aa;white-space:nowrap">{{ c.sub }}</span>
+            </button>
+          </sc-for>
+        </div>
+      </section>
+
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,480px),1fr));gap:20px;align-items:start">
+        <section style="background:#15181c;border:1px solid #262b31;border-radius:6px;overflow-x:auto">
+          <div style="display:flex;justify-content:space-between;align-items:baseline;padding:12px 16px;border-bottom:1px solid #262b31;min-width:600px">
+            <span style="font:500 11px 'IBM Plex Mono',monospace;letter-spacing:.08em;color:#9aa1aa">OPERACIONES DE HOY · {{ opsHoyN }}</span>
+            <button onClick="{{ goOps }}" style="border:0;background:none;color:#f2b544;cursor:pointer;font-size:12px;padding:0">Ver todas</button>
+          </div>
+          <div style="display:grid;grid-template-columns:52px 84px minmax(120px,1fr) 110px 120px 100px;min-width:600px;gap:12px;padding:8px 16px;font:500 10px 'IBM Plex Mono',monospace;letter-spacing:.08em;color:#5f6670;border-bottom:1px solid #22262b">
+            <span>HORA</span><span>TIPO</span><span>CLIENTE</span><span style="text-align:right">MONTO</span><span style="text-align:right">TOTAL ARS</span><span style="text-align:right">GANANCIA</span>
+          </div>
+          <sc-for list="{{ hoyRows }}" as="r" hint-placeholder-count="6">
+            <div style="display:grid;grid-template-columns:52px 84px minmax(120px,1fr) 110px 120px 100px;min-width:600px;gap:12px;align-items:center;padding:9px 16px;border-bottom:1px solid #1d2126;font:12.5px 'IBM Plex Mono',monospace">
+              <span style="color:#9aa1aa">{{ r.hora }}</span>
+              <span style="color:{{ r.tipoColor }}">{{ r.tipoL }}</span>
+              <span style="font-family:'IBM Plex Sans',sans-serif;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ r.cliente }}</span>
+              <span style="text-align:right">{{ r.monto }}</span>
+              <span style="text-align:right;color:#9aa1aa">{{ r.ars }}</span>
+              <span style="text-align:right;color:{{ r.ganColor }}">{{ r.gan }}</span>
+            </div>
+          </sc-for>
+          <sc-if value="{{ hoyEmpty }}" hint-placeholder-val="{{ false }}">
+            <div style="padding:28px 16px;color:#9aa1aa;text-align:center">Todavía no hay operaciones hoy. Apretá N para cargar la primera.</div>
+          </sc-if>
+        </section>
+
+        <div style="display:flex;flex-direction:column;gap:20px">
+          <section style="background:#15181c;border:1px solid #262b31;border-radius:6px;overflow:hidden">
+            <div style="display:flex;justify-content:space-between;align-items:baseline;padding:12px 16px;border-bottom:1px solid #262b31">
+              <span style="font:500 11px 'IBM Plex Mono',monospace;letter-spacing:.08em;color:#9aa1aa">COTIZACIONES</span>
+              <button onClick="{{ goRates }}" style="border:0;background:none;color:#f2b544;cursor:pointer;font-size:12px;padding:0">Actualizar</button>
+            </div>
+            <div style="display:grid;grid-template-columns:minmax(0,1fr) 80px 80px 60px;gap:10px;padding:8px 16px;font:500 10px 'IBM Plex Mono',monospace;letter-spacing:.08em;color:#5f6670">
+              <span></span><span style="text-align:right">COMPRA</span><span style="text-align:right">VENTA</span><span style="text-align:right">SPREAD</span>
+            </div>
+            <sc-for list="{{ rateRows }}" as="r" hint-placeholder-count="4">
+              <div style="display:grid;grid-template-columns:minmax(0,1fr) 80px 80px 60px;gap:10px;padding:8px 16px;border-top:1px solid #1d2126;font:13px 'IBM Plex Mono',monospace">
+                <span style="color:#f2b544">{{ r.m }}</span><span style="text-align:right">{{ r.c }}</span><span style="text-align:right">{{ r.v }}</span><span style="text-align:right;color:#9aa1aa">{{ r.spread }}</span>
+              </div>
+            </sc-for>
+            <div style="padding:8px 16px 12px;font:11px 'IBM Plex Mono',monospace;color:#5f6670">Actualizado {{ ratesAgo }}</div>
+          </section>
+
+          <section style="background:#15181c;border:1px solid #262b31;border-radius:6px;overflow:hidden">
+            <div style="display:flex;justify-content:space-between;align-items:baseline;padding:12px 16px;border-bottom:1px solid #262b31">
+              <span style="font:500 11px 'IBM Plex Mono',monospace;letter-spacing:.08em;color:#9aa1aa">PRÉSTAMOS A COBRAR</span>
+              <button onClick="{{ goCuentas }}" style="border:0;background:none;color:#f2b544;cursor:pointer;font-size:12px;padding:0">Ver cuentas</button>
+            </div>
+            <sc-for list="{{ loansActive }}" as="l" hint-placeholder-count="3">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 16px;border-top:1px solid #1d2126">
+                <div style="display:flex;flex-direction:column;gap:2px;min-width:0">
+                  <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ l.cliente }}</span>
+                  <span style="font:11px 'IBM Plex Mono',monospace;color:{{ l.estadoColor }}">{{ l.estado }}</span>
+                </div>
+                <span style="font:13px 'IBM Plex Mono',monospace">{{ l.restante }}</span>
+              </div>
+            </sc-for>
+          </section>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ v.operaciones }}" hint-placeholder-val="{{ false }}">
+    <div style="display:flex;flex-direction:column;gap:14px;max-width:1280px">
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+        <sc-for list="{{ filtros }}" as="f" hint-placeholder-count="7">
+          <button onClick="{{ f.go }}" style="flex:none;white-space:nowrap;padding:6px 11px;border:1px solid {{ f.bd }};border-radius:4px;background:{{ f.bg }};color:{{ f.fg }};cursor:pointer;font-size:12px">{{ f.l }}</button>
+        </sc-for>
+        <div style="flex:1"></div>
+        <input value="{{ q }}" onChange="{{ setQ }}" placeholder="Buscar cliente o nota…" style="width:240px;padding:7px 10px;border:1px solid #262b31;border-radius:4px;background:#15181c;outline:none">
+        <button onClick="{{ exportCsv }}" style="flex:none;white-space:nowrap;padding:7px 12px;border:1px solid #262b31;border-radius:4px;background:#15181c;cursor:pointer;font-size:12px" style-hover="border-color:#9aa1aa">Exportar CSV</button>
+      </div>
+      <section style="background:#15181c;border:1px solid #262b31;border-radius:6px;overflow:auto">
+        <div style="display:grid;grid-template-columns:96px 84px minmax(140px,1fr) 120px 90px 130px 110px 96px;min-width:992px;gap:12px;padding:9px 16px;font:500 10px 'IBM Plex Mono',monospace;letter-spacing:.08em;color:#5f6670;border-bottom:1px solid #262b31">
+          <span>FECHA</span><span>TIPO</span><span>CLIENTE</span><span style="text-align:right">MONTO</span><span style="text-align:right">PRECIO</span><span style="text-align:right">TOTAL ARS</span><span style="text-align:right">GANANCIA</span><span></span>
+        </div>
+        <sc-for list="{{ opRows }}" as="r" hint-placeholder-count="10">
+          <div title="{{ r.tip }}" style="display:grid;grid-template-columns:96px 84px minmax(140px,1fr) 120px 90px 130px 110px 96px;min-width:992px;gap:12px;align-items:center;padding:9px 16px;border-bottom:1px solid #1d2126;font:12.5px 'IBM Plex Mono',monospace;opacity:{{ r.op }};text-decoration:{{ r.deco }}" style-hover="background:#1a1e23">
+            <span style="color:#9aa1aa">{{ r.fecha }} {{ r.hora }}</span>
+            <span style="color:{{ r.tipoColor }}">{{ r.tipoL }}</span>
+            <span style="display:flex;gap:8px;align-items:center;min-width:0;font-family:'IBM Plex Sans',sans-serif;font-size:13px"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ r.cliente }}</span><span style="flex:none;font:10px 'IBM Plex Mono',monospace;color:{{ r.tagColor }}">{{ r.tag }}</span></span>
+            <span style="text-align:right">{{ r.monto }}</span>
+            <span style="text-align:right;color:#9aa1aa">{{ r.precio }}</span>
+            <span style="text-align:right">{{ r.ars }}</span>
+            <span style="text-align:right;color:{{ r.ganColor }}">{{ r.gan }}</span>
+            <sc-if value="{{ r.activa }}" hint-placeholder-val="{{ true }}">
+              <span style="display:flex;gap:10px;justify-content:flex-end">
+                <button onClick="{{ r.editar }}" style="padding:0;border:0;background:none;color:#5f6670;cursor:pointer;font-size:11px" style-hover="color:#f2b544">Editar</button>
+                <button onClick="{{ r.anular }}" style="padding:0;border:0;background:none;color:#5f6670;cursor:pointer;font-size:11px" style-hover="color:#ef6b5e">Anular</button>
+              </span>
+            </sc-if>
+          </div>
+        </sc-for>
+        <div style="display:flex;justify-content:space-between;padding:12px 16px;font:12px 'IBM Plex Mono',monospace;color:#9aa1aa">
+          <span>{{ opCount }} operaciones</span><span>Ganancia del filtro <span style="color:#4cc38a">{{ opGan }}</span></span>
+        </div>
+      </section>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ v.clientes }}" hint-placeholder-val="{{ false }}">
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:20px;max-width:1280px;align-items:start">
+      <section style="background:#15181c;border:1px solid #262b31;border-radius:6px;overflow:hidden">
+        <div style="display:flex;flex-direction:column;gap:8px;padding:12px;border-bottom:1px solid #262b31;background:#1a1e23">
+          <span style="font:500 10px 'IBM Plex Mono',monospace;letter-spacing:.08em;color:#9aa1aa">NUEVO CLIENTE</span>
+          <div style="display:flex;gap:6px">
+            <input value="{{ newClient }}" onChange="{{ setNewClient }}" onKeyDown="{{ newClientKey }}" placeholder="Nombre y apellido" style="flex:1;min-width:0;padding:8px 9px;border:1px solid #3a4048;border-radius:4px;background:#0f1114;outline:none">
+            <button onClick="{{ addClient }}" style="flex:none;white-space:nowrap;padding:8px 12px;border:0;border-radius:4px;background:#f2b544;color:#17130a;font-weight:600;cursor:pointer;font-size:12px">+ Agregar</button>
+          </div>
+        </div>
+        <sc-for list="{{ clientRows }}" as="c" hint-placeholder-count="7">
+          <button onClick="{{ c.go }}" style="display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;padding:11px 14px;border:0;border-bottom:1px solid #1d2126;background:{{ c.bg }};cursor:pointer;text-align:left">
+            <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ c.name }}</span>
+            <span style="flex:none;font:12px 'IBM Plex Mono',monospace;color:{{ c.color }}">{{ c.saldo }}</span>
+          </button>
+        </sc-for>
+        <sc-if value="{{ hayArch }}" hint-placeholder-val="{{ false }}">
+          <button onClick="{{ toggleArch }}" style="width:100%;padding:10px 14px;border:0;background:none;color:#9aa1aa;cursor:pointer;text-align:left;font-size:12px" style-hover="color:#e8eaed">{{ verArchL }}</button>
+        </sc-if>
+      </section>
+      <section style="display:flex;flex-direction:column;gap:16px">
+        <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:16px;padding:18px 20px;background:#15181c;border:1px solid #262b31;border-radius:6px">
+          <div style="display:flex;flex-direction:column;gap:6px">
+            <span style="font-size:20px;font-weight:600">{{ cli.name }} <span style="font:500 10px 'IBM Plex Mono',monospace;letter-spacing:.08em;color:#f2b544">{{ cli.archL }}</span></span>
+            <span style="font:12px 'IBM Plex Mono',monospace;color:#9aa1aa">{{ cli.ops }} operaciones · ganancia generada {{ cli.gan }}</span>
+          </div>
+          <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px">
+            <span style="font:500 11px 'IBM Plex Mono',monospace;letter-spacing:.08em;color:#9aa1aa">{{ cli.saldoL }}</span>
+            <span style="font:500 24px 'IBM Plex Mono',monospace;color:{{ cli.color }}">{{ cli.saldo }}</span>
+          </div>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px">
+          <sc-if value="{{ cli.activo }}" hint-placeholder-val="{{ true }}">
+            <button onClick="{{ cli.nuevaOp }}" style="padding:8px 14px;border:1px solid #262b31;border-radius:4px;background:#15181c;cursor:pointer" style-hover="border-color:#9aa1aa">Nueva operación</button>
+            <button onClick="{{ cli.pago }}" style="padding:8px 14px;border:1px solid #262b31;border-radius:4px;background:#15181c;cursor:pointer" style-hover="border-color:#9aa1aa">{{ cli.pagoL }}</button>
+          </sc-if>
+          <div style="flex:1"></div>
+          <sc-if value="{{ cli.editable }}" hint-placeholder-val="{{ true }}">
+            <button onClick="{{ cli.renombrar }}" style="padding:8px 14px;border:1px solid #262b31;border-radius:4px;background:#15181c;cursor:pointer;color:#9aa1aa" style-hover="border-color:#9aa1aa">Editar nombre</button>
+          </sc-if>
+          <sc-if value="{{ cli.puedeArchivar }}" hint-placeholder-val="{{ false }}">
+            <button onClick="{{ cli.archivar }}" style="padding:8px 14px;border:1px solid #262b31;border-radius:4px;background:#15181c;cursor:pointer;color:#9aa1aa" style-hover="border-color:#9aa1aa">Archivar</button>
+          </sc-if>
+          <sc-if value="{{ cli.archivado }}" hint-placeholder-val="{{ false }}">
+            <button onClick="{{ cli.reactivar }}" style="padding:8px 14px;border:1px solid #262b31;border-radius:4px;background:#15181c;cursor:pointer" style-hover="border-color:#9aa1aa">Reactivar</button>
+          </sc-if>
+          <sc-if value="{{ cli.puedeBorrar }}" hint-placeholder-val="{{ false }}">
+            <button onClick="{{ cli.eliminar }}" style="padding:8px 14px;border:1px solid #262b31;border-radius:4px;background:#15181c;cursor:pointer;color:#ef6b5e" style-hover="border-color:#ef6b5e">Eliminar</button>
+          </sc-if>
+        </div>
+        <div style="background:#15181c;border:1px solid #262b31;border-radius:6px;overflow-x:auto">
+          <div style="display:grid;grid-template-columns:96px 84px minmax(120px,1fr) 130px 130px;min-width:640px;gap:12px;padding:9px 16px;font:500 10px 'IBM Plex Mono',monospace;letter-spacing:.08em;color:#5f6670;border-bottom:1px solid #262b31">
+            <span>FECHA</span><span>TIPO</span><span>DETALLE</span><span style="text-align:right">TOTAL ARS</span><span style="text-align:right">CTA. CTE.</span>
+          </div>
+          <sc-for list="{{ cliRows }}" as="r" hint-placeholder-count="6">
+            <div title="{{ r.tip }}" style="display:grid;grid-template-columns:96px 84px minmax(120px,1fr) 130px 130px;min-width:640px;gap:12px;padding:9px 16px;border-bottom:1px solid #1d2126;font:12.5px 'IBM Plex Mono',monospace;opacity:{{ r.op }};text-decoration:{{ r.deco }}">
+              <span style="color:#9aa1aa">{{ r.fecha }} {{ r.hora }}</span>
+              <span style="color:{{ r.tipoColor }}">{{ r.tipoL }}</span>
+              <span>{{ r.monto }}</span>
+              <span style="text-align:right;color:#9aa1aa">{{ r.ars }}</span>
+              <span style="text-align:right;color:{{ r.ccColor }}">{{ r.cc }}</span>
+            </div>
+          </sc-for>
+          <sc-if value="{{ cliEmpty }}" hint-placeholder-val="{{ false }}">
+            <div style="padding:24px 16px;color:#9aa1aa;text-align:center">Sin movimientos todavía.</div>
+          </sc-if>
+        </div>
+      </section>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ v.cuentas }}" hint-placeholder-val="{{ false }}">
+    <div style="display:flex;flex-direction:column;gap:20px;max-width:1280px">
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:1px;background:#15181c;border:1px solid #262b31;border-radius:6px;overflow:hidden">
+        <sc-for list="{{ ctaKpis }}" as="k" hint-placeholder-count="3">
+          <div style="display:flex;flex-direction:column;gap:6px;padding:16px 18px;background:#15181c;box-shadow:1px 0 0 #262b31,0 1px 0 #262b31">
+            <span style="font:500 11px 'IBM Plex Mono',monospace;letter-spacing:.08em;color:#9aa1aa">{{ k.l }}</span>
+            <span style="font:500 22px 'IBM Plex Mono',monospace;white-space:nowrap;color:{{ k.color }}">{{ k.v }}</span>
+          </div>
+        </sc-for>
+      </div>
+      <section style="background:#15181c;border:1px solid #262b31;border-radius:6px;overflow:auto">
+        <div style="padding:12px 16px;border-bottom:1px solid #262b31;font:500 11px 'IBM Plex Mono',monospace;letter-spacing:.08em;color:#9aa1aa">PRÉSTAMOS</div>
+        <div style="display:grid;grid-template-columns:minmax(140px,1fr) 110px 90px 120px 120px 120px 130px 110px;min-width:1040px;gap:12px;padding:9px 16px;font:500 10px 'IBM Plex Mono',monospace;letter-spacing:.08em;color:#5f6670;border-bottom:1px solid #262b31">
+          <span>CLIENTE</span><span style="text-align:right">CAPITAL</span><span style="text-align:right">INTERÉS</span><span style="text-align:right">A DEVOLVER</span><span style="text-align:right">PAGADO</span><span style="text-align:right">RESTA</span><span>ESTADO</span><span></span>
+        </div>
+        <sc-for list="{{ loanRows }}" as="l" hint-placeholder-count="3">
+          <div style="display:grid;grid-template-columns:minmax(140px,1fr) 110px 90px 120px 120px 120px 130px 110px;min-width:1040px;gap:12px;align-items:center;padding:10px 16px;border-bottom:1px solid #1d2126;font:12.5px 'IBM Plex Mono',monospace">
+            <span style="font-family:'IBM Plex Sans',sans-serif;font-size:13px">{{ l.cliente }}</span>
+            <span style="text-align:right">{{ l.capital }}</span>
+            <span style="text-align:right;color:#9aa1aa">{{ l.tasa }}</span>
+            <span style="text-align:right">{{ l.total }}</span>
+            <span style="text-align:right;color:#9aa1aa">{{ l.pagado }}</span>
+            <span style="text-align:right">{{ l.restante }}</span>
+            <span style="color:{{ l.estadoColor }}">{{ l.estado }}</span>
+            <sc-if value="{{ l.abierto }}" hint-placeholder-val="{{ true }}">
+              <button onClick="{{ l.pago }}" style="justify-self:end;padding:5px 9px;border:1px solid #262b31;border-radius:4px;background:none;cursor:pointer;font:11px 'IBM Plex Sans',sans-serif" style-hover="border-color:#9aa1aa">Registrar pago</button>
+            </sc-if>
+          </div>
+        </sc-for>
+      </section>
+      <section style="background:#15181c;border:1px solid #262b31;border-radius:6px;overflow:auto">
+        <div style="padding:12px 16px;border-bottom:1px solid #262b31;font:500 11px 'IBM Plex Mono',monospace;letter-spacing:.08em;color:#9aa1aa">SALDOS EN CUENTA CORRIENTE</div>
+        <sc-for list="{{ ctaRows }}" as="c" hint-placeholder-count="5">
+          <div style="display:grid;grid-template-columns:minmax(140px,1fr) 100px 150px 110px;min-width:560px;gap:12px;align-items:center;padding:10px 16px;border-bottom:1px solid #1d2126">
+            <button onClick="{{ c.go }}" style="justify-self:start;padding:0;border:0;background:none;cursor:pointer;text-align:left" style-hover="color:#f2b544">{{ c.name }}</button>
+            <span style="font:11px 'IBM Plex Mono',monospace;color:#9aa1aa">{{ c.l }}</span>
+            <span style="text-align:right;font:13px 'IBM Plex Mono',monospace;color:{{ c.color }}">{{ c.saldo }}</span>
+            <button onClick="{{ c.pago }}" style="justify-self:end;padding:5px 9px;border:1px solid #262b31;border-radius:4px;background:none;cursor:pointer;font-size:11px" style-hover="border-color:#9aa1aa">{{ c.pagoL }}</button>
+          </div>
+        </sc-for>
+      </section>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ v.caja }}" hint-placeholder-val="{{ false }}">
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr));gap:20px;max-width:1280px;align-items:start">
+      <section style="background:#15181c;border:1px solid #262b31;border-radius:6px;overflow:auto">
+        <div style="padding:12px 16px;border-bottom:1px solid #262b31;font:500 11px 'IBM Plex Mono',monospace;letter-spacing:.08em;color:#9aa1aa">ARQUEO · CONTÁ LO QUE HAY Y COMPARÁ</div>
+        <div style="display:grid;grid-template-columns:70px minmax(0,1fr) 150px minmax(0,1fr);min-width:520px;gap:14px;padding:9px 16px;font:500 10px 'IBM Plex Mono',monospace;letter-spacing:.08em;color:#5f6670;border-bottom:1px solid #22262b">
+          <span>MONEDA</span><span style="text-align:right">SEGÚN SISTEMA</span><span style="text-align:right">CONTADO</span><span style="text-align:right">DIFERENCIA</span>
+        </div>
+        <sc-for list="{{ arqRows }}" as="a" hint-placeholder-count="5">
+          <div style="display:grid;grid-template-columns:70px minmax(0,1fr) 150px minmax(0,1fr);min-width:520px;gap:14px;align-items:center;padding:10px 16px;border-bottom:1px solid #1d2126;font:13px 'IBM Plex Mono',monospace">
+            <span style="color:#f2b544;font-weight:600">{{ a.m }}</span>
+            <span style="text-align:right">{{ a.sis }}</span>
+            <input type="number" value="{{ a.val }}" onChange="{{ a.set }}" placeholder="0" style="width:100%;padding:7px 9px;border:1px solid #262b31;border-radius:4px;background:#0f1114;outline:none;text-align:right;font-family:'IBM Plex Mono',monospace">
+            <span style="text-align:right;color:{{ a.difColor }}">{{ a.dif }}</span>
+          </div>
+        </sc-for>
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;padding:12px 16px">
+          <span style="font-size:11.5px;color:#5f6670">Ajustar crea un movimiento de caja por cada diferencia</span>
+          <div style="display:flex;gap:8px">
+            <button onClick="{{ saveArqueo }}" style="padding:8px 14px;border:1px solid #262b31;border-radius:4px;background:none;cursor:pointer" style-hover="border-color:#9aa1aa">Guardar arqueo</button>
+            <button onClick="{{ saveArqueoAdj }}" style="padding:8px 14px;border:0;border-radius:4px;background:#f2b544;color:#17130a;font-weight:600;cursor:pointer">Guardar y ajustar caja</button>
+          </div>
+        </div>
+      </section>
+      <section style="background:#15181c;border:1px solid #262b31;border-radius:6px;overflow:auto">
+        <div style="padding:12px 16px;border-bottom:1px solid #262b31;font:500 11px 'IBM Plex Mono',monospace;letter-spacing:.08em;color:#9aa1aa">COMISIONES DE VENDEDORES</div>
+        <div style="display:grid;grid-template-columns:minmax(110px,1fr) 70px 130px 130px 80px;min-width:560px;gap:12px;padding:9px 16px;font:500 10px 'IBM Plex Mono',monospace;letter-spacing:.08em;color:#5f6670;border-bottom:1px solid #22262b">
+          <span>VENDEDOR</span><span style="text-align:right">MES</span><span style="text-align:right">GENERADO MES</span><span style="text-align:right">A PAGAR</span><span></span>
+        </div>
+        <sc-for list="{{ vendRows }}" as="v" hint-placeholder-count="2">
+          <div style="display:grid;grid-template-columns:minmax(110px,1fr) 70px 130px 130px 80px;min-width:560px;gap:12px;align-items:center;padding:10px 16px;border-bottom:1px solid #1d2126;font:13px 'IBM Plex Mono',monospace">
+            <button onClick="{{ v.go }}" title="Ver historial" style="justify-self:start;padding:0;border:0;background:none;cursor:pointer;text-align:left;font:14px 'IBM Plex Sans',sans-serif;text-decoration:underline;text-decoration-color:#3a4048;text-underline-offset:3px" style-hover="color:#f2b544">{{ v.name }}</button>
+            <span style="text-align:right;color:#9aa1aa;font-size:12px">{{ v.ops }}</span>
+            <span style="text-align:right">{{ v.mes }}</span>
+            <span style="text-align:right;color:{{ v.debeColor }}">{{ v.debe }}</span>
+            <button onClick="{{ v.pagar }}" style="justify-self:end;padding:5px 9px;border:1px solid #262b31;border-radius:4px;background:none;cursor:pointer;font:11px 'IBM Plex Sans',sans-serif" style-hover="border-color:#9aa1aa">Pagar</button>
+          </div>
+        </sc-for>
+        <div style="padding:10px 16px;font-size:11.5px;color:#5f6670">USD: 5 puntos ($5 por dólar), menos uno por cada peso peor que la cotización del día. USDT: 3% salvo que se cargue otro.</div>
+      </section>
+      <section style="background:#15181c;border:1px solid #262b31;border-radius:6px;overflow:hidden">
+        <div style="padding:12px 16px;border-bottom:1px solid #262b31;font:500 11px 'IBM Plex Mono',monospace;letter-spacing:.08em;color:#9aa1aa">ARQUEOS ANTERIORES</div>
+        <sc-for list="{{ arqHist }}" as="h" hint-placeholder-count="2">
+          <div style="display:flex;flex-direction:column;gap:4px;padding:10px 16px;border-bottom:1px solid #1d2126">
+            <span style="font:12px 'IBM Plex Mono',monospace;color:#9aa1aa">{{ h.t }}</span>
+            <span style="font:12px 'IBM Plex Mono',monospace;color:{{ h.color }}">{{ h.txt }}</span>
+          </div>
+        </sc-for>
+        <sc-if value="{{ arqEmpty }}" hint-placeholder-val="{{ false }}">
+          <div style="padding:20px 16px;color:#9aa1aa">Ninguno guardado todavía.</div>
+        </sc-if>
+      </section>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ v.cotizaciones }}" hint-placeholder-val="{{ false }}">
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:20px;max-width:1100px;align-items:start">
+      <section style="background:#15181c;border:1px solid #262b31;border-radius:6px;overflow:hidden">
+        <div style="display:grid;grid-template-columns:80px minmax(0,1fr) minmax(0,1fr) 80px;gap:14px;padding:12px 16px;font:500 10px 'IBM Plex Mono',monospace;letter-spacing:.08em;color:#5f6670;border-bottom:1px solid #262b31">
+          <span>MONEDA</span><span>COMPRA</span><span>VENTA</span><span style="text-align:right">SPREAD</span>
+        </div>
+        <sc-for list="{{ draftRows }}" as="r" hint-placeholder-count="4">
+          <div style="display:grid;grid-template-columns:80px minmax(0,1fr) minmax(0,1fr) 80px;gap:14px;align-items:center;padding:10px 16px;border-bottom:1px solid #1d2126;font:13px 'IBM Plex Mono',monospace">
+            <span style="color:#f2b544;font-weight:600">{{ r.m }}</span>
+            <input type="number" value="{{ r.c }}" onChange="{{ r.setC }}" style="width:100%;padding:8px 10px;border:1px solid #262b31;border-radius:4px;background:#0f1114;outline:none;font-family:'IBM Plex Mono',monospace">
+            <input type="number" value="{{ r.v }}" onChange="{{ r.setV }}" style="width:100%;padding:8px 10px;border:1px solid #262b31;border-radius:4px;background:#0f1114;outline:none;font-family:'IBM Plex Mono',monospace">
+            <span style="text-align:right;color:#9aa1aa">{{ r.spread }}</span>
+          </div>
+        </sc-for>
+        <div style="display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid #1d2126">
+          <span style="flex:1;color:#9aa1aa">Descuento billete cara chica (compra USD)</span>
+          <input type="number" value="{{ ccDraft }}" onChange="{{ setCcDraft }}" style="width:80px;padding:8px 10px;border:1px solid #262b31;border-radius:4px;background:#0f1114;outline:none;text-align:right;font-family:'IBM Plex Mono',monospace">
+          <span style="color:#9aa1aa">%</span>
+        </div>
+        <div style="display:flex;justify-content:flex-end;padding:12px 16px">
+          <button onClick="{{ saveRates }}" style="padding:8px 14px;border:0;border-radius:4px;background:#f2b544;color:#17130a;font-weight:600;cursor:pointer">Guardar cotizaciones</button>
+        </div>
+      </section>
+      <section style="background:#15181c;border:1px solid #262b31;border-radius:6px;overflow:hidden">
+        <div style="padding:12px 16px;border-bottom:1px solid #262b31;font:500 11px 'IBM Plex Mono',monospace;letter-spacing:.08em;color:#9aa1aa">HISTORIAL DE CAMBIOS</div>
+        <sc-for list="{{ rateLog }}" as="h" hint-placeholder-count="3">
+          <div style="display:flex;flex-direction:column;gap:3px;padding:10px 16px;border-bottom:1px solid #1d2126;font:12px 'IBM Plex Mono',monospace">
+            <span style="color:#9aa1aa">{{ h.t }}</span><span>{{ h.txt }}</span>
+          </div>
+        </sc-for>
+      </section>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ v.reportes }}" hint-placeholder-val="{{ false }}">
+    <div style="display:flex;flex-direction:column;gap:20px;max-width:1280px">
+      <div style="display:flex;gap:8px;align-items:center">
+        <sc-for list="{{ months }}" as="m" hint-placeholder-count="3">
+          <button onClick="{{ m.go }}" style="flex:none;white-space:nowrap;padding:6px 11px;border:1px solid {{ m.bd }};border-radius:4px;background:{{ m.bg }};color:{{ m.fg }};cursor:pointer;font-size:12px">{{ m.l }}</button>
+        </sc-for>
+        <div style="flex:1"></div>
+        <button onClick="{{ exportCsv }}" style="flex:none;white-space:nowrap;padding:7px 12px;border:1px solid #262b31;border-radius:4px;background:#15181c;cursor:pointer;font-size:12px" style-hover="border-color:#9aa1aa">Exportar CSV</button>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:1px;background:#15181c;border:1px solid #262b31;border-radius:6px;overflow:hidden">
+        <sc-for list="{{ repKpis }}" as="k" hint-placeholder-count="3">
+          <div style="display:flex;flex-direction:column;gap:6px;padding:16px 18px;background:#15181c;box-shadow:1px 0 0 #262b31,0 1px 0 #262b31">
+            <span style="font:500 11px 'IBM Plex Mono',monospace;letter-spacing:.08em;color:#9aa1aa">{{ k.l }}</span>
+            <span style="font:500 22px 'IBM Plex Mono',monospace;white-space:nowrap;color:{{ k.color }}">{{ k.v }}</span>
+          </div>
+        </sc-for>
+      </div>
+      <section style="padding:16px 18px;background:#15181c;border:1px solid #262b31;border-radius:6px">
+        <div style="display:flex;justify-content:space-between;margin-bottom:14px;font:500 11px 'IBM Plex Mono',monospace;letter-spacing:.08em;color:#9aa1aa"><span>GANANCIA POR DÍA</span><span>máx. {{ barMax }}</span></div>
+        <div style="display:flex;align-items:flex-end;gap:3px;height:180px">
+          <sc-for list="{{ bars }}" as="b" hint-placeholder-count="30">
+            <div title="{{ b.tip }}" style="flex:1;display:flex;flex-direction:column;justify-content:flex-end;height:100%">
+              <div style="height:{{ b.h }};min-height:1px;background:{{ b.color }};border-radius:2px 2px 0 0"></div>
+            </div>
+          </sc-for>
+        </div>
+        <div style="display:flex;gap:3px;margin-top:6px">
+          <sc-for list="{{ bars }}" as="b" hint-placeholder-count="30">
+            <span style="flex:1;text-align:center;font:10px 'IBM Plex Mono',monospace;color:#5f6670">{{ b.label }}</span>
+          </sc-for>
+        </div>
+      </section>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:20px;align-items:start">
+        <section style="background:#15181c;border:1px solid #262b31;border-radius:6px;overflow:hidden">
+          <div style="padding:12px 16px;border-bottom:1px solid #262b31;font:500 11px 'IBM Plex Mono',monospace;letter-spacing:.08em;color:#9aa1aa">GANANCIA POR TIPO</div>
+          <sc-for list="{{ byTipo }}" as="t" hint-placeholder-count="5">
+            <div style="display:flex;flex-direction:column;gap:6px;padding:10px 16px;border-bottom:1px solid #1d2126">
+              <div style="display:flex;justify-content:space-between;font:12.5px 'IBM Plex Mono',monospace"><span style="color:{{ t.color }}">{{ t.l }}</span><span>{{ t.v }}</span></div>
+              <div style="height:4px;background:#22262b;border-radius:2px"><div style="width:{{ t.pct }};height:100%;background:{{ t.color }};border-radius:2px"></div></div>
+            </div>
+          </sc-for>
+        </section>
+        <section style="background:#15181c;border:1px solid #262b31;border-radius:6px;overflow:hidden">
+          <div style="display:grid;grid-template-columns:60px minmax(0,1fr) minmax(0,1fr);gap:10px;padding:12px 16px;border-bottom:1px solid #262b31;font:500 11px 'IBM Plex Mono',monospace;letter-spacing:.08em;color:#9aa1aa"><span>VOLUMEN</span><span style="text-align:right">COMPRADO</span><span style="text-align:right">VENDIDO</span></div>
+          <sc-for list="{{ volRows }}" as="r" hint-placeholder-count="4">
+            <div style="display:grid;grid-template-columns:60px minmax(0,1fr) minmax(0,1fr);gap:10px;padding:10px 16px;border-bottom:1px solid #1d2126;font:12.5px 'IBM Plex Mono',monospace">
+              <span style="color:#f2b544">{{ r.m }}</span><span style="text-align:right">{{ r.c }}</span><span style="text-align:right">{{ r.v }}</span>
+            </div>
+          </sc-for>
+        </section>
+        <section style="background:#15181c;border:1px solid #262b31;border-radius:6px;overflow:hidden">
+          <div style="padding:12px 16px;border-bottom:1px solid #262b31;font:500 11px 'IBM Plex Mono',monospace;letter-spacing:.08em;color:#9aa1aa">CLIENTES QUE MÁS DEJARON</div>
+          <sc-for list="{{ topCli }}" as="c" hint-placeholder-count="5">
+            <div style="display:flex;justify-content:space-between;gap:10px;padding:10px 16px;border-bottom:1px solid #1d2126">
+              <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ c.name }}</span><span style="font:12.5px 'IBM Plex Mono',monospace;color:#4cc38a">{{ c.v }}</span>
+            </div>
+          </sc-for>
+        </section>
+      </div>
+    </div>
+  </sc-if>
+
+  </main>
+</div>
+</div>
+
+<sc-if value="{{ modalOpen }}" hint-placeholder-val="{{ false }}">
+  <div onClick="{{ closeModal }}" style="position:fixed;inset:0;background:rgba(5,6,8,.6);z-index:20"></div>
+  <div style="position:fixed;top:0;right:0;bottom:0;width:440px;max-width:100%;display:flex;flex-direction:column;background:#15181c;border-left:1px solid #262b31;z-index:21;box-shadow:-20px 0 40px rgba(0,0,0,.4)">
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:16px 20px;border-bottom:1px solid #262b31">
+      <span style="font-size:15px;font-weight:600">{{ f.titulo }}</span>
+      <button onClick="{{ closeModal }}" style="padding:2px 6px;border:1px solid #262b31;border-radius:3px;background:none;color:#9aa1aa;cursor:pointer;font:11px 'IBM Plex Mono',monospace">Esc</button>
+    </div>
+    <div style="flex:1;overflow:auto;display:flex;flex-direction:column;gap:16px;padding:18px 20px">
+      <sc-if value="{{ f.showTipos }}" hint-placeholder-val="{{ true }}">
+      <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px">
+        <sc-for list="{{ tipoBtns }}" as="t" hint-placeholder-count="7">
+          <button onClick="{{ t.go }}" style="white-space:nowrap;padding:8px 6px;border:1px solid {{ t.bd }};border-radius:4px;background:{{ t.bg }};color:{{ t.fg }};cursor:pointer;font-size:12.5px">{{ t.l }}</button>
+        </sc-for>
+      </div>
+      </sc-if>
+      <sc-if value="{{ f.isEdit }}" hint-placeholder-val="{{ false }}">
+        <span style="font-size:12px;color:#9aa1aa">La versión anterior queda tachada en Operaciones, con el detalle de lo que cambió. Para cambiar el tipo, anulá y cargá una nueva.</span>
+      </sc-if>
+
+      <sc-if value="{{ f.showCliente }}" hint-placeholder-val="{{ true }}">
+      <div style="display:flex;flex-direction:column;gap:6px">
+        <div style="display:flex;justify-content:space-between;align-items:baseline">
+          <span style="font:500 10px 'IBM Plex Mono',monospace;letter-spacing:.08em;color:#9aa1aa">CLIENTE</span>
+          <button onClick="{{ toggleQuickClient }}" style="padding:0;border:0;background:none;color:#f2b544;cursor:pointer;font-size:12px">{{ quickClientL }}</button>
+        </div>
+        <sc-if value="{{ quickClientOpen }}" hint-placeholder-val="{{ false }}">
+          <div style="display:flex;gap:6px">
+            <input value="{{ newClient }}" onChange="{{ setNewClient }}" onKeyDown="{{ newClientKey }}" placeholder="Nombre del nuevo cliente" autoFocus="{{ true }}" style="flex:1;min-width:0;padding:9px 10px;border:1px solid #3a4048;border-radius:4px;background:#0f1114;outline:none">
+            <button onClick="{{ addClient }}" style="flex:none;padding:9px 12px;border:0;border-radius:4px;background:#f2b544;color:#17130a;font-weight:600;cursor:pointer;font-size:12px">Agregar</button>
+          </div>
+        </sc-if>
+        <select value="{{ form.clienteId }}" onChange="{{ on.clienteId }}" style="padding:9px 10px;border:1px solid #262b31;border-radius:4px;background:#0f1114;outline:none">
+          <option value="">Elegí un cliente…</option>
+          <sc-for list="{{ clientOpts }}" as="o" hint-placeholder-count="3"><option value="{{ o.id }}">{{ o.name }}</option></sc-for>
+        </select>
+      </div>
+      </sc-if>
+
+      <sc-if value="{{ f.isFx }}" hint-placeholder-val="{{ true }}">
+        <div style="display:grid;grid-template-columns:110px minmax(0,1fr);gap:10px">
+          <label style="display:flex;flex-direction:column;gap:6px">
+            <span style="font:500 10px 'IBM Plex Mono',monospace;letter-spacing:.08em;color:#9aa1aa">MONEDA</span>
+            <select value="{{ form.moneda }}" onChange="{{ on.moneda }}" style="padding:9px 10px;border:1px solid #262b31;border-radius:4px;background:#0f1114;outline:none;font-family:'IBM Plex Mono',monospace">
+              <option value="USD">USD</option><option value="USDT">USDT</option><option value="EUR">EUR</option><option value="BRL">BRL</option>
+            </select>
+          </label>
+          <label style="display:flex;flex-direction:column;gap:6px">
+            <span style="font:500 10px 'IBM Plex Mono',monospace;letter-spacing:.08em;color:#9aa1aa">MONTO ({{ form.moneda }})</span>
+            <input type="number" value="{{ form.monto }}" onChange="{{ on.monto }}" placeholder="0" autoFocus="{{ true }}" style="padding:9px 10px;border:1px solid #262b31;border-radius:4px;background:#0f1114;outline:none;font:15px 'IBM Plex Mono',monospace">
+          </label>
+        </div>
+        <label style="display:flex;flex-direction:column;gap:6px">
+          <span style="font:500 10px 'IBM Plex Mono',monospace;letter-spacing:.08em;color:#9aa1aa">PRECIO POR UNIDAD (ARS)</span>
+          <input type="number" value="{{ form.precio }}" onChange="{{ on.precio }}" placeholder="{{ f.defPrecio }}" style="padding:9px 10px;border:1px solid #262b31;border-radius:4px;background:#0f1114;outline:none;font:14px 'IBM Plex Mono',monospace">
+        </label>
+        <span style="margin-top:-8px;font-size:11.5px;color:#5f6670">Vacío = cotización {{ f.cotL }} ({{ f.defPrecio }})</span>
+        <div style="display:grid;grid-template-columns:minmax(0,1fr) 110px;gap:10px">
+          <label style="display:flex;flex-direction:column;gap:6px">
+            <span style="font:500 10px 'IBM Plex Mono',monospace;letter-spacing:.08em;color:#9aa1aa">VENDEDOR</span>
+            <select value="{{ form.vend }}" onChange="{{ on.vend }}" style="padding:9px 10px;border:1px solid #262b31;border-radius:4px;background:#0f1114;outline:none">
+              <option value="">Sin vendedor</option>
+              <sc-for list="{{ vendOpts }}" as="o" hint-placeholder-count="2"><option value="{{ o.id }}">{{ o.name }}</option></sc-for>
+            </select>
+          </label>
+          <sc-if value="{{ f.showComPct }}" hint-placeholder-val="{{ false }}">
+            <label style="display:flex;flex-direction:column;gap:6px">
+              <span style="font:500 10px 'IBM Plex Mono',monospace;letter-spacing:.08em;color:#9aa1aa">COMISIÓN %</span>
+              <input type="number" min="0" value="{{ form.comPct }}" onChange="{{ on.comPct }}" placeholder="3" style="padding:9px 10px;border:1px solid #262b31;border-radius:4px;background:#0f1114;outline:none;font:14px 'IBM Plex Mono',monospace">
+            </label>
+          </sc-if>
+        </div>
+        <sc-if value="{{ f.showCC }}" hint-placeholder-val="{{ true }}">
+          <label style="display:flex;align-items:center;gap:8px;cursor:pointer"><input type="checkbox" checked="{{ form.cc }}" onChange="{{ on.cc }}" style="accent-color:#f2b544">{{ ccLabel }}</label>
+        </sc-if>
+        <label style="display:flex;align-items:center;gap:8px;cursor:pointer"><input type="checkbox" checked="{{ form.cuenta }}" onChange="{{ on.cuenta }}" style="accent-color:#f2b544">{{ f.cuentaL }}</label>
+      </sc-if>
+
+      <sc-if value="{{ f.isCheque }}" hint-placeholder-val="{{ false }}">
+        <label style="display:flex;flex-direction:column;gap:6px">
+          <span style="font:500 10px 'IBM Plex Mono',monospace;letter-spacing:.08em;color:#9aa1aa">VALOR DEL CHEQUE (ARS)</span>
+          <input type="number" value="{{ form.monto }}" onChange="{{ on.monto }}" placeholder="0" style="padding:9px 10px;border:1px solid #262b31;border-radius:4px;background:#0f1114;outline:none;font:15px 'IBM Plex Mono',monospace">
+        </label>
+        <div style="display:grid;grid-template-columns:110px minmax(0,1fr);gap:10px">
+          <label style="display:flex;flex-direction:column;gap:6px">
+            <span style="font:500 10px 'IBM Plex Mono',monospace;letter-spacing:.08em;color:#9aa1aa">DESCUENTO % MENSUAL</span>
+            <input type="number" min="0" value="{{ form.tasa }}" onChange="{{ on.tasa }}" placeholder="%" style="padding:9px 10px;border:1px solid #262b31;border-radius:4px;background:#0f1114;outline:none;font:14px 'IBM Plex Mono',monospace">
+          </label>
+          <label style="display:flex;flex-direction:column;gap:6px">
+            <span style="font:500 10px 'IBM Plex Mono',monospace;letter-spacing:.08em;color:#9aa1aa">VENCIMIENTO</span>
+            <input type="date" value="{{ form.vto }}" onChange="{{ on.vto }}" style="padding:8px 10px;border:1px solid #262b31;border-radius:4px;background:#0f1114;outline:none;color-scheme:dark">
+          </label>
+        </div>
+        <span style="margin-top:-8px;font-size:11.5px;color:#5f6670">Con vencimiento: tasa mensual × días / 30. Sin vencimiento: % fijo.</span>
+      </sc-if>
+
+      <sc-if value="{{ f.isPrestamo }}" hint-placeholder-val="{{ false }}">
+        <label style="display:flex;flex-direction:column;gap:6px">
+          <span style="font:500 10px 'IBM Plex Mono',monospace;letter-spacing:.08em;color:#9aa1aa">CAPITAL PRESTADO (ARS)</span>
+          <input type="number" value="{{ form.monto }}" onChange="{{ on.monto }}" placeholder="0" style="padding:9px 10px;border:1px solid #262b31;border-radius:4px;background:#0f1114;outline:none;font:15px 'IBM Plex Mono',monospace">
+        </label>
+        <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">
+          <label style="display:flex;flex-direction:column;gap:6px">
+            <span style="font:500 10px 'IBM Plex Mono',monospace;letter-spacing:.08em;color:#9aa1aa">INTERÉS MENSUAL %</span>
+            <input type="number" min="0" value="{{ form.tasa }}" onChange="{{ on.tasa }}" placeholder="%" style="padding:9px 10px;border:1px solid #262b31;border-radius:4px;background:#0f1114;outline:none;font:14px 'IBM Plex Mono',monospace">
+          </label>
+          <label style="display:flex;flex-direction:column;gap:6px">
+            <span style="font:500 10px 'IBM Plex Mono',monospace;letter-spacing:.08em;color:#9aa1aa">PLAZO (MESES)</span>
+            <input type="number" value="{{ form.meses }}" onChange="{{ on.meses }}" style="padding:9px 10px;border:1px solid #262b31;border-radius:4px;background:#0f1114;outline:none;font:14px 'IBM Plex Mono',monospace">
+          </label>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ f.isCobranza }}" hint-placeholder-val="{{ false }}">
+        <div style="display:grid;grid-template-columns:minmax(0,1fr) 110px;gap:10px">
+          <label style="display:flex;flex-direction:column;gap:6px">
+            <span style="font:500 10px 'IBM Plex Mono',monospace;letter-spacing:.08em;color:#9aa1aa">MONTO COBRADO (ARS)</span>
+            <input type="number" value="{{ form.monto }}" onChange="{{ on.monto }}" placeholder="0" style="padding:9px 10px;border:1px solid #262b31;border-radius:4px;background:#0f1114;outline:none;font:15px 'IBM Plex Mono',monospace">
+          </label>
+          <label style="display:flex;flex-direction:column;gap:6px">
+            <span style="font:500 10px 'IBM Plex Mono',monospace;letter-spacing:.08em;color:#9aa1aa">COMISIÓN %</span>
+            <input type="number" value="{{ form.com }}" onChange="{{ on.com }}" placeholder="0" style="padding:9px 10px;border:1px solid #262b31;border-radius:4px;background:#0f1114;outline:none;font:14px 'IBM Plex Mono',monospace">
+          </label>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ f.isPago }}" hint-placeholder-val="{{ false }}">
+        <label style="display:flex;flex-direction:column;gap:6px">
+          <span style="font:500 10px 'IBM Plex Mono',monospace;letter-spacing:.08em;color:#9aa1aa">MONTO RECIBIDO (ARS)</span>
+          <input type="number" value="{{ form.monto }}" onChange="{{ on.monto }}" placeholder="{{ f.saldoHint }}" style="padding:9px 10px;border:1px solid #262b31;border-radius:4px;background:#0f1114;outline:none;font:15px 'IBM Plex Mono',monospace">
+        </label>
+        <label style="display:flex;flex-direction:column;gap:6px">
+          <span style="font:500 10px 'IBM Plex Mono',monospace;letter-spacing:.08em;color:#9aa1aa">IMPUTAR A</span>
+          <select value="{{ form.loanId }}" onChange="{{ on.loanId }}" style="padding:9px 10px;border:1px solid #262b31;border-radius:4px;background:#0f1114;outline:none">
+            <option value="">Automático: préstamos que vencen primero</option>
+            <option value="cc">Solo cuenta corriente (no imputar)</option>
+            <sc-for list="{{ f.loanOpts }}" as="o" hint-placeholder-count="0"><option value="{{ o.id }}">{{ o.l }}</option></sc-for>
+          </select>
+        </label>
+      </sc-if>
+
+      <sc-if value="{{ f.isPagoEnt }}" hint-placeholder-val="{{ false }}">
+        <label style="display:flex;flex-direction:column;gap:6px">
+          <span style="font:500 10px 'IBM Plex Mono',monospace;letter-spacing:.08em;color:#9aa1aa">MONTO QUE LE PAGÁS (ARS)</span>
+          <input type="number" value="{{ form.monto }}" onChange="{{ on.monto }}" placeholder="{{ f.saldoHintEnt }}" style="padding:9px 10px;border:1px solid #262b31;border-radius:4px;background:#0f1114;outline:none;font:15px 'IBM Plex Mono',monospace">
+        </label>
+      </sc-if>
+
+      <sc-if value="{{ f.isChqOp }}" hint-placeholder-val="{{ false }}">
+        <label style="display:flex;flex-direction:column;gap:6px">
+          <span style="font:500 10px 'IBM Plex Mono',monospace;letter-spacing:.08em;color:#9aa1aa">CHEQUE EN CARTERA</span>
+          <select value="{{ form.chequeId }}" onChange="{{ on.chequeId }}" style="padding:9px 10px;border:1px solid #262b31;border-radius:4px;background:#0f1114;outline:none">
+            <option value="">Elegí un cheque…</option>
+            <sc-for list="{{ f.chqOpts }}" as="o" hint-placeholder-count="0"><option value="{{ o.id }}">{{ o.l }}</option></sc-for>
+          </select>
+        </label>
+      </sc-if>
+
+      <sc-if value="{{ f.isCaja }}" hint-placeholder-val="{{ false }}">
+        <label style="display:flex;flex-direction:column;gap:6px">
+          <span style="font:500 10px 'IBM Plex Mono',monospace;letter-spacing:.08em;color:#9aa1aa">CONCEPTO</span>
+          <select value="{{ form.sub }}" onChange="{{ on.sub }}" style="padding:9px 10px;border:1px solid #262b31;border-radius:4px;background:#0f1114;outline:none">
+            <option value="gasto">Gasto (sale de caja)</option><option value="retiro">Retiro de socio (sale de caja)</option><option value="aporte">Aporte (entra a caja)</option><option value="ajmas">Ajuste sobrante (entra a caja)</option><option value="ajmenos">Ajuste faltante (sale de caja)</option><option value="comision">Pago a vendedor (sale de caja)</option>
+          </select>
+        </label>
+        <sc-if value="{{ f.isComision }}" hint-placeholder-val="{{ false }}">
+          <label style="display:flex;flex-direction:column;gap:6px">
+            <span style="font:500 10px 'IBM Plex Mono',monospace;letter-spacing:.08em;color:#9aa1aa">VENDEDOR</span>
+            <select value="{{ form.vend }}" onChange="{{ on.vend }}" style="padding:9px 10px;border:1px solid #262b31;border-radius:4px;background:#0f1114;outline:none">
+              <option value="">Elegí un vendedor…</option>
+              <sc-for list="{{ vendOpts }}" as="o" hint-placeholder-count="2"><option value="{{ o.id }}">{{ o.name }}</option></sc-for>
+            </select>
+          </label>
+        </sc-if>
+        <div style="display:grid;grid-template-columns:110px minmax(0,1fr);gap:10px">
+          <label style="display:flex;flex-direction:column;gap:6px">
+            <span style="font:500 10px 'IBM Plex Mono',monospace;letter-spacing:.08em;color:#9aa1aa">MONEDA</span>
+            <select value="{{ form.moneda }}" onChange="{{ on.moneda }}" style="padding:9px 10px;border:1px solid #262b31;border-radius:4px;background:#0f1114;outline:none;font-family:'IBM Plex Mono',monospace">
+              <option value="ARS">ARS</option><option value="USD">USD</option><option value="USDT">USDT</option><option value="EUR">EUR</option><option value="BRL">BRL</option>
+            </select>
+          </label>
+          <label style="display:flex;flex-direction:column;gap:6px">
+            <span style="font:500 10px 'IBM Plex Mono',monospace;letter-spacing:.08em;color:#9aa1aa">MONTO ({{ form.moneda }})</span>
+            <input type="number" value="{{ form.monto }}" onChange="{{ on.monto }}" placeholder="0" style="padding:9px 10px;border:1px solid #262b31;border-radius:4px;background:#0f1114;outline:none;font:15px 'IBM Plex Mono',monospace">
+          </label>
+        </div>
+      </sc-if>
+
+      <label style="display:flex;flex-direction:column;gap:6px">
+        <span style="font:500 10px 'IBM Plex Mono',monospace;letter-spacing:.08em;color:#9aa1aa">NOTA</span>
+        <input value="{{ form.nota }}" onChange="{{ on.nota }}" placeholder="Opcional" style="padding:9px 10px;border:1px solid #262b31;border-radius:4px;background:#0f1114;outline:none">
+      </label>
+
+      <div style="display:flex;flex-direction:column;gap:8px;padding:14px 16px;background:#0f1114;border:1px solid #262b31;border-radius:6px;font:12.5px 'IBM Plex Mono',monospace">
+        <sc-for list="{{ f.preview }}" as="p" hint-placeholder-count="3">
+          <div style="display:flex;justify-content:space-between;gap:10px"><span style="color:#9aa1aa">{{ p.l }}</span><span style="text-align:right;color:{{ p.color }}">{{ p.v }}</span></div>
+        </sc-for>
+      </div>
+    </div>
+    <div style="display:flex;align-items:center;gap:12px;padding:14px 20px;border-top:1px solid #262b31">
+      <span style="flex:1;font-size:12px;color:#ef6b5e">{{ f.err }}</span>
+      <button onClick="{{ closeModal }}" style="padding:9px 14px;border:1px solid #262b31;border-radius:4px;background:none;cursor:pointer">Cancelar</button>
+      <button onClick="{{ saveOp }}" style="padding:9px 16px;border:0;border-radius:4px;background:{{ f.saveBg }};color:#17130a;font-weight:600;cursor:pointer">{{ f.saveL }}</button>
+    </div>
+  </div>
+</sc-if>
+
+<sc-if value="{{ vend.abierto }}" hint-placeholder-val="{{ false }}">
+  <div onClick="{{ vend.cerrar }}" style="position:fixed;inset:0;background:rgba(5,6,8,.6);z-index:20"></div>
+  <div style="position:fixed;top:0;right:0;bottom:0;width:760px;max-width:100%;display:flex;flex-direction:column;background:#15181c;border-left:1px solid #262b31;z-index:21;box-shadow:-20px 0 40px rgba(0,0,0,.4)">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 20px;border-bottom:1px solid #262b31">
+      <span style="font-size:15px;font-weight:600">Vendedor · {{ vend.name }}</span>
+      <span style="display:flex;gap:8px">
+        <button onClick="{{ vend.pagar }}" style="padding:5px 12px;border:0;border-radius:4px;background:#f2b544;color:#17130a;font-weight:600;cursor:pointer;font-size:12px">Pagar</button>
+        <button onClick="{{ vend.cerrar }}" style="padding:2px 6px;border:1px solid #262b31;border-radius:3px;background:none;color:#9aa1aa;cursor:pointer;font:11px 'IBM Plex Mono',monospace">Esc</button>
+      </span>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;background:#262b31;border-bottom:1px solid #262b31">
+      <div style="display:flex;flex-direction:column;gap:4px;padding:12px 14px;background:#15181c"><span style="font:500 10px 'IBM Plex Mono',monospace;letter-spacing:.08em;color:#9aa1aa">COMISIONES GENERADAS</span><span style="font:500 14px 'IBM Plex Mono',monospace;white-space:nowrap;color:#e8eaed">{{ vend.gen }}</span></div>
+      <div style="display:flex;flex-direction:column;gap:4px;padding:12px 14px;background:#15181c"><span style="font:500 10px 'IBM Plex Mono',monospace;letter-spacing:.08em;color:#9aa1aa">YA PAGADO</span><span style="font:500 14px 'IBM Plex Mono',monospace;white-space:nowrap;color:#e8eaed">{{ vend.pag }}</span></div>
+      <div style="display:flex;flex-direction:column;gap:4px;padding:12px 14px;background:#15181c"><span style="font:500 10px 'IBM Plex Mono',monospace;letter-spacing:.08em;color:#9aa1aa">A PAGAR</span><span style="font:500 14px 'IBM Plex Mono',monospace;white-space:nowrap;color:{{ vend.debeColor }}">{{ vend.debe }}</span></div>
+    </div>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 20px;border-bottom:1px solid #262b31;font-size:12.5px;color:#9aa1aa">
+      <span>{{ vend.pendL }}</span>
+      <button onClick="{{ vend.toggle }}" style="padding:5px 10px;border:1px solid #262b31;border-radius:4px;background:none;cursor:pointer;font-size:12px" style-hover="border-color:#9aa1aa">{{ vend.filtroL }}</button>
+    </div>
+    <div style="flex:1;overflow:auto">
+      <div style="display:grid;grid-template-columns:92px minmax(150px,1fr) 110px 110px 110px;min-width:620px;gap:12px;padding:9px 20px;font:500 10px 'IBM Plex Mono',monospace;letter-spacing:.08em;color:#9aa1aa;border-bottom:1px solid #262b31">
+        <span>FECHA</span><span>OPERACIÓN</span><span style="text-align:right">COMISIÓN</span><span style="text-align:right">ESTADO</span><span style="text-align:right">A PAGAR</span>
+      </div>
+      <sc-for list="{{ vend.rows }}" as="r" hint-placeholder-count="6">
+        <div style="display:grid;grid-template-columns:92px minmax(150px,1fr) 110px 110px 110px;min-width:620px;gap:12px;align-items:center;padding:9px 20px;border-bottom:1px solid #1d2126;font:12.5px 'IBM Plex Mono',monospace">
+          <span style="color:#9aa1aa">{{ r.fecha }} {{ r.hora }}</span>
+          <span style="display:flex;flex-direction:column;gap:2px;min-width:0"><span style="color:{{ r.tipoColor }}">{{ r.tipoL }}</span><span style="font-family:'IBM Plex Sans',sans-serif;font-size:12px;color:#9aa1aa;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ r.detalle }}</span></span>
+          <span style="text-align:right;color:{{ r.comColor }}">{{ r.com }}</span>
+          <span style="text-align:right;font-size:11.5px;color:{{ r.estColor }}">{{ r.estado }}</span>
+          <span style="text-align:right;color:#e8eaed">{{ r.debe }}</span>
+        </div>
+      </sc-for>
+      <sc-if value="{{ vend.vacio }}" hint-placeholder-val="{{ false }}">
+        <div style="padding:24px 20px;color:#9aa1aa;text-align:center">{{ vend.vacioL }}</div>
+      </sc-if>
+      <div style="padding:12px 20px;font-size:11.5px;color:#5f6670;line-height:1.5">Lo pagado se descuenta de las comisiones más viejas primero. Las que figuran como pendientes son las que forman el total a pagar.</div>
+    </div>
+  </div>
+</sc-if>
+
+<sc-if value="{{ mov.abierto }}" hint-placeholder-val="{{ false }}">
+  <div onClick="{{ mov.cerrar }}" style="position:fixed;inset:0;background:rgba(5,6,8,.6);z-index:20"></div>
+  <div style="position:fixed;top:0;right:0;bottom:0;width:680px;max-width:100%;display:flex;flex-direction:column;background:#15181c;border-left:1px solid #262b31;z-index:21;box-shadow:-20px 0 40px rgba(0,0,0,.4)">
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:16px 20px;border-bottom:1px solid #262b31">
+      <span style="font-size:15px;font-weight:600">Movimientos · {{ mov.m }}</span>
+      <button onClick="{{ mov.cerrar }}" style="padding:2px 6px;border:1px solid #262b31;border-radius:3px;background:none;color:#9aa1aa;cursor:pointer;font:11px 'IBM Plex Mono',monospace">Esc</button>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:1px;background:#262b31;border-bottom:1px solid #262b31">
+      <div style="display:flex;flex-direction:column;gap:4px;padding:12px 14px;background:#15181c"><span style="font:500 10px 'IBM Plex Mono',monospace;letter-spacing:.08em;color:#9aa1aa">SALDO INICIAL</span><span style="font:500 14px 'IBM Plex Mono',monospace;white-space:nowrap;color:#e8eaed">{{ mov.ini }}</span></div>
+      <div style="display:flex;flex-direction:column;gap:4px;padding:12px 14px;background:#15181c"><span style="font:500 10px 'IBM Plex Mono',monospace;letter-spacing:.08em;color:#9aa1aa">INGRESOS</span><span style="font:500 14px 'IBM Plex Mono',monospace;white-space:nowrap;color:#4cc38a">{{ mov.ing }}</span></div>
+      <div style="display:flex;flex-direction:column;gap:4px;padding:12px 14px;background:#15181c"><span style="font:500 10px 'IBM Plex Mono',monospace;letter-spacing:.08em;color:#9aa1aa">EGRESOS</span><span style="font:500 14px 'IBM Plex Mono',monospace;white-space:nowrap;color:#ef6b5e">{{ mov.egr }}</span></div>
+      <div style="display:flex;flex-direction:column;gap:4px;padding:12px 14px;background:#15181c"><span style="font:500 10px 'IBM Plex Mono',monospace;letter-spacing:.08em;color:#9aa1aa">SALDO ACTUAL</span><span style="font:500 14px 'IBM Plex Mono',monospace;white-space:nowrap;color:#f2b544">{{ mov.saldo }}</span></div>
+    </div>
+    <div style="flex:1;overflow:auto">
+      <div style="display:grid;grid-template-columns:96px minmax(120px,1fr) 120px 130px;min-width:540px;gap:12px;padding:9px 20px;font:500 10px 'IBM Plex Mono',monospace;letter-spacing:.08em;color:#9aa1aa;border-bottom:1px solid #262b31">
+        <span>FECHA</span><span>OPERACIÓN</span><span style="text-align:right">MOVIMIENTO</span><span style="text-align:right">SALDO</span>
+      </div>
+      <div style="display:grid;grid-template-columns:96px minmax(120px,1fr) 120px 130px;min-width:540px;gap:12px;align-items:center;padding:10px 20px;border-bottom:1px solid #1d2126;font:12.5px 'IBM Plex Mono',monospace;color:#9aa1aa">
+        <span></span><span>Saldo inicial</span><span></span><span style="text-align:right;color:#e8eaed">{{ mov.ini }}</span>
+      </div>
+      <sc-for list="{{ mov.rows }}" as="r" hint-placeholder-count="6">
+        <div title="{{ r.nota }}" style="display:grid;grid-template-columns:96px minmax(120px,1fr) 120px 130px;min-width:540px;gap:12px;align-items:center;padding:9px 20px;border-bottom:1px solid #1d2126;font:12.5px 'IBM Plex Mono',monospace">
+          <span style="color:#9aa1aa">{{ r.fecha }} {{ r.hora }}</span>
+          <span style="display:flex;flex-direction:column;gap:2px;min-width:0"><span style="color:{{ r.tipoColor }}">{{ r.tipoL }}</span><span style="font-family:'IBM Plex Sans',sans-serif;font-size:12px;color:#9aa1aa;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ r.detalle }}</span></span>
+          <span style="text-align:right;color:{{ r.movColor }}">{{ r.mov }}</span>
+          <span style="text-align:right;color:{{ r.saldoColor }}">{{ r.saldo }}</span>
+        </div>
+      </sc-for>
+      <sc-if value="{{ mov.vacio }}" hint-placeholder-val="{{ false }}">
+        <div style="padding:24px 20px;color:#9aa1aa;text-align:center">Todavía no hubo movimientos en esta moneda.</div>
+      </sc-if>
+    </div>
+  </div>
+</sc-if>
+
+<sc-if value="{{ inicio.abierto }}" hint-placeholder-val="{{ false }}">
+  <div onClick="{{ inicio.cerrar }}" style="position:fixed;inset:0;background:rgba(5,6,8,.6);z-index:20"></div>
+  <div style="position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);width:460px;max-width:calc(100% - 32px);max-height:calc(100% - 32px);display:flex;flex-direction:column;background:#15181c;border:1px solid #262b31;border-radius:8px;z-index:21;box-shadow:0 20px 40px rgba(0,0,0,.4)">
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:16px 20px;border-bottom:1px solid #262b31">
+      <span style="font-size:15px;font-weight:600">Empezar de cero</span>
+      <button onClick="{{ inicio.cerrar }}" style="padding:2px 6px;border:1px solid #262b31;border-radius:3px;background:none;color:#9aa1aa;cursor:pointer;font:11px 'IBM Plex Mono',monospace">Esc</button>
+    </div>
+    <div style="flex:1;overflow:auto;display:flex;flex-direction:column;gap:14px;padding:18px 20px">
+      <span style="color:#9aa1aa;line-height:1.5">Cargá lo que hay hoy en caja y, para cada moneda extranjera, cuánto la pagaron en promedio. Saldo vacío = 0; costo vacío = cotización de compra de hoy.</span>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <div style="display:grid;grid-template-columns:52px minmax(0,1fr) minmax(0,1.3fr) minmax(0,1fr);gap:10px;font:500 10px 'IBM Plex Mono',monospace;letter-spacing:.08em;color:#9aa1aa">
+          <span></span><span></span><span style="text-align:right">SALDO</span><span style="text-align:right">COSTO ($)</span>
+        </div>
+        <sc-for list="{{ inicio.rows }}" as="r" hint-placeholder-count="5">
+          <div style="display:grid;grid-template-columns:52px minmax(0,1fr) minmax(0,1.3fr) minmax(0,1fr);gap:10px;align-items:center">
+            <span style="font:600 13px 'IBM Plex Mono',monospace;color:#f2b544">{{ r.m }}</span>
+            <span style="color:#9aa1aa;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ r.nombre }}</span>
+            <input type="number" min="0" value="{{ r.val }}" onChange="{{ r.set }}" placeholder="0" autoFocus="{{ r.first }}" aria-label="Saldo" style="width:100%;padding:9px 10px;border:1px solid #262b31;border-radius:4px;background:#0f1114;outline:none;text-align:right;font:14px 'IBM Plex Mono',monospace">
+            <sc-if value="{{ r.hasCosto }}" hint-placeholder-val="{{ true }}">
+              <input type="number" min="0" value="{{ r.costo }}" onChange="{{ r.setCosto }}" placeholder="{{ r.costoPh }}" aria-label="Costo en pesos" style="width:100%;padding:9px 10px;border:1px solid #262b31;border-radius:4px;background:#0f1114;outline:none;text-align:right;font:14px 'IBM Plex Mono',monospace">
+            </sc-if>
+          </div>
+        </sc-for>
+      </div>
+      <div style="padding:10px 12px;background:#3a1714;border:1px solid #6b3a34;border-radius:4px;color:#ffb4ab;font-size:12.5px;line-height:1.5">Se van a borrar todos los clientes, operaciones y arqueos. No se puede deshacer.</div>
+    </div>
+    <div style="display:flex;align-items:center;gap:12px;padding:14px 20px;border-top:1px solid #262b31">
+      <span style="flex:1;font-size:12px;color:#ef6b5e">{{ inicio.err }}</span>
+      <button onClick="{{ inicio.cerrar }}" style="padding:9px 14px;border:1px solid #262b31;border-radius:4px;background:none;cursor:pointer">Cancelar</button>
+      <button onClick="{{ inicio.confirmar }}" style="padding:9px 16px;border:0;border-radius:4px;background:{{ inicio.bg }};color:#17130a;font-weight:600;cursor:pointer">Borrar todo y empezar</button>
+    </div>
+  </div>
+</sc-if>
+
+<template id="__bundler_thumbnail"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="#0f1114"></rect><text x="50" y="64" text-anchor="middle" font-family="monospace" font-weight="700" font-size="44" fill="#f2b544">N</text></svg></template>
+<sc-if value="{{ toast }}" hint-placeholder-val="{{ false }}">
+  <div style="position:fixed;left:50%;bottom:24px;transform:translateX(-50%);padding:10px 16px;background:#e8eaed;color:#0f1114;border-radius:4px;font-weight:500;z-index:30;box-shadow:0 8px 24px rgba(0,0,0,.4)">{{ toast }}</div>
+</sc-if>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;confirmarAnulacion&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Comportamiento&quot;}}">
+const DAY=864e5, CUR=['USD','USDT','EUR','BRL'], ALL=['ARS','USD','USDT','EUR','BRL'];
+const SYM={ARS:'$',USD:'US$',USDT:'USDT',EUR:'€',BRL:'R$'};
+const TIPOS=[{k:'compra',l:'Compra',c:'#4cc38a'},{k:'venta',l:'Venta',c:'#f2b544'},{k:'prestamo',l:'Préstamo',c:'#c79bff'},{k:'pago',l:'Pago recibido',s:'Pago rec.',c:'#4cc38a'},{k:'pagoent',l:'Pago entregado',s:'Pago ent.',c:'#ef6b5e'},{k:'caja',l:'Mov. de caja',s:'Caja',c:'#9aa1aa'}];
+const TL=Object.fromEntries(TIPOS.map(t=>[t.k,t]));
+const SUBS=[{k:'gasto',l:'Gasto',s:-1},{k:'retiro',l:'Retiro de socio',s:-1},{k:'aporte',l:'Aporte',s:1},{k:'ajmas',l:'Ajuste sobrante',s:1},{k:'ajmenos',l:'Ajuste faltante',s:-1},{k:'comision',l:'Pago a vendedor',s:-1}];
+const SL=Object.fromEntries(SUBS.map(s=>[s.k,s]));
+const NOCLI=['chequecobro','chequerech','caja'];
+const NAV=[['resumen','Resumen del día'],['operaciones','Operaciones'],['clientes','Clientes'],['cuentas','Cuentas corrientes'],['caja','Caja y arqueo'],['cotizaciones','Cotizaciones'],['reportes','Reportes']];
+const KEY='norbix-v1';
+const DATA=['clients','txs','rates','ccDesc','rateLog','cajaInicial','costoInicial','arqueos','demo','vendedores'];
+// comisión de vendedores. USD: en puntos (1 punto = $1 por dólar), tope 5, baja un punto por cada peso
+// que el precio queda peor que la cotización del día. USDT: porcentaje del total (3% salvo que se cargue otro).
+const VENDEDORES=[{id:'v1',name:'Bernardo'},{id:'v2',name:'Valentin'}];
+const PUNTOS_MAX=5,PCT_USDT=3;
+const puntosVend=(tipo,precio,ref)=>Math.min(PUNTOS_MAX,Math.max(0,PUNTOS_MAX-(tipo==='compra'?precio-ref:ref-precio)));
+const pick=j=>Object.fromEntries(DATA.map(k=>[k,j[k]]));
+const dataJson=S=>JSON.stringify(pick(S));
+const fmt=n=>Math.round(n).toLocaleString('es-AR');
+const fmt2=n=>(+n).toLocaleString('es-AR',{maximumFractionDigits:2});
+const money=(n,m='ARS')=>(n<0?'−':'')+SYM[m]+' '+fmt(Math.abs(n));
+const sod=ts=>{const d=new Date(ts);d.setHours(0,0,0,0);return d.getTime()};
+const p2=n=>String(n).padStart(2,'0');
+const hhmm=ts=>{const d=new Date(ts);return p2(d.getHours())+':'+p2(d.getMinutes())};
+const ddmm=ts=>{const d=new Date(ts);return p2(d.getDate())+'/'+p2(d.getMonth()+1)};
+const iso=ts=>{const d=new Date(ts);return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())};
+// 'YYYY-MM-DD' en hora local (new Date('YYYY-MM-DD') lo toma como UTC y en AR queda el día anterior)
+const vtoTs=s=>s?new Date(s+'T00:00').getTime():null;
+const ago=ts=>{const m=Math.round((Date.now()-ts)/6e4);return m<1?'recién':m<60?'hace '+m+' min':m<1440?'hace '+Math.round(m/60)+' h':'el '+ddmm(ts)};
+const mkey=ts=>{const d=new Date(ts);return d.getFullYear()+'-'+p2(d.getMonth()+1)};
+const NOMBRE={ARS:'Pesos',USD:'Dólares',USDT:'Tether',EUR:'Euros',BRL:'Reales'};
+const MES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+const num=v=>{const n=parseFloat(v);return isFinite(n)?n:0};
+const clean=s=>String(s||'').replace(/[;\n\r]/g,',');
+
+function isFx(t){return t==='compra'||t==='venta'}
+// sin valores por defecto: cada operación lleva la tasa acordada, 0 incluido
+const tasaErr=(v,l)=>v===''||v==null?'Ingresá '+l+' (puede ser 0)':num(v)<0?l[0].toUpperCase()+l.slice(1)+' no puede ser negativo':'';
+const comArs=tx=>isFx(tx.tipo)?tx.ars*(tx.com||0)/100:0;
+// lo que efectivamente entra/sale en ARS: en la compra le pagamos menos, en la venta nos paga más
+const netoArs=tx=>tx.tipo==='compra'?tx.ars-comArs(tx):tx.ars+comArs(tx);
+const imputs=tx=>tx.tipo!=='pago'?[]:tx.imput||(tx.loanId?[{loanId:tx.loanId,monto:tx.monto}]:[]);
+// gastos y diferencias de caja (no incluye retiros ni aportes de socios, ni el pago a vendedores: su comisión ya se descontó de la ganancia)
+const resCaja=tx=>tx.tipo==='caja'&&tx.sub!=='retiro'&&tx.sub!=='aporte'&&tx.sub!=='comision'?((SL[tx.sub]||{s:0}).s)*tx.ars:0;
+// comprar no genera ganancia (salvo la comisión cobrada): el margen aparece al vender, contra el costo promedio.
+// La comisión del vendedor se descuenta en la operación que trajo, sea compra o venta.
+function gan(tx,D){
+  if(isFx(tx.tipo))return comArs(tx)-(tx.comV||0)+(tx.tipo==='venta'?(D.fxInfo[tx.id]||{gan:0}).gan:0);
+  // el interés del préstamo se reconoce al cobrar, en proporción a lo pagado
+  if(tx.tipo==='pago')return imputs(tx).reduce((a,i)=>{const l=D.byId[i.loanId];return a+(l&&l.total?i.monto*l.gan/l.total:0)},0);
+  if(tx.tipo==='cheque'||tx.tipo==='cobranza')return tx.gan||0;
+  return 0;
+}
+function eff(tx){
+  const e={};
+  if(tx.tipo==='compra'){e[tx.moneda]=tx.monto;e.ARS=tx.cuenta?0:-netoArs(tx)}
+  else if(tx.tipo==='venta'){e[tx.moneda]=-tx.monto;e.ARS=tx.cuenta?0:netoArs(tx)}
+  else if(tx.tipo==='cheque')e.ARS=-tx.ars;
+  else if(tx.tipo==='prestamo')e.ARS=-tx.monto;
+  else if(tx.tipo==='cobranza')e.ARS=tx.gan;
+  else if(tx.tipo==='pago')e.ARS=tx.monto;
+  else if(tx.tipo==='pagoent')e.ARS=-tx.monto;
+  else if(tx.tipo==='chequecobro')e.ARS=tx.monto;
+  else if(tx.tipo==='caja')e[tx.moneda]=((SL[tx.sub]||{s:0}).s)*tx.monto;
+  return e;
+}
+function ccEff(tx){
+  if(tx.tipo==='venta'&&tx.cuenta)return netoArs(tx);
+  if(tx.tipo==='compra'&&tx.cuenta)return -netoArs(tx);
+  if(tx.tipo==='prestamo')return tx.total;
+  if(tx.tipo==='pago')return -tx.monto;
+  if(tx.tipo==='pagoent')return tx.monto;
+  if(tx.tipo==='chequerech')return tx.monto;
+  return 0;
+}
+// costo promedio ponderado por moneda, recorriendo las operaciones en orden de fecha
+function costos(S,act){
+  const orden=act.slice().sort((a,b)=>a.ts-b.ts),pos={},fxInfo={};
+  CUR.forEach(m=>{
+    // la caja inicial se valúa a lo que costó (cargado al empezar de cero); si no hay dato,
+    // a la cotización de compra de la primera operación de esa moneda
+    const prim=orden.find(t=>isFx(t.tipo)&&t.moneda===m),ci=(S.costoInicial||{})[m];
+    pos[m]={q:Math.max(0,S.cajaInicial[m]||0),avg:ci>0?ci:prim?prim.refC:(S.rates[m]?S.rates[m].c:0)};
+  });
+  const entra=(p,q,costo)=>{const t=p.q+q;if(t>0)p.avg=(p.q*p.avg+costo)/t;p.q=t};
+  orden.forEach(tx=>{
+    const p=pos[tx.moneda];if(!p)return;
+    if(tx.tipo==='compra')entra(p,tx.monto,tx.ars);
+    else if(tx.tipo==='venta'){
+      // lo vendido sin stock cargado se costea a la cotización de compra de ese momento
+      const cub=Math.min(tx.monto,p.q),costo=cub*p.avg+(tx.monto-cub)*tx.refC;
+      fxInfo[tx.id]={costo,gan:tx.ars-costo};p.q=Math.max(0,p.q-tx.monto);
+    }
+    else if(tx.tipo==='caja'){
+      if((SL[tx.sub]||{s:0}).s>0)entra(p,tx.monto,tx.ars);
+      else p.q=Math.max(0,p.q-tx.monto);
+    }
+  });
+  return {pos,fxInfo};
+}
+// todo lo que se calcula a partir de las operaciones activas
+function derive(S){
+  const act=S.txs.filter(t=>!t.anulada);
+  const byId=Object.fromEntries(S.txs.map(t=>[t.id,t]));
+  const caja=Object.assign({},S.cajaInicial),saldo={},paid={},chqDone={};
+  act.forEach(tx=>{
+    const e=eff(tx);for(const k in e)caja[k]=(caja[k]||0)+e[k];
+    saldo[tx.clienteId]=(saldo[tx.clienteId]||0)+ccEff(tx);
+    imputs(tx).forEach(i=>{paid[i.loanId]=(paid[i.loanId]||0)+i.monto});
+    if(tx.chequeId)chqDone[tx.chequeId]=tx;
+  });
+  const loans=act.filter(t=>t.tipo==='prestamo').map(t=>{const pg=paid[t.id]||0;return {tx:t,pg,rest:Math.max(0,t.total-pg)}});
+  const cartera=act.filter(t=>t.tipo==='cheque'&&!chqDone[t.id]);
+  return Object.assign({act,byId,caja,saldo,paid,loans,cartera,chqDone},costos(S,act));
+}
+// reparte un pago entre los préstamos abiertos del cliente, el que vence primero va primero
+function autoImput(n,cid,D,sel){
+  if(sel==='cc')return [];
+  const open=D.loans.filter(l=>l.rest>0.5&&l.tx.clienteId===cid&&(!sel||l.tx.id===sel)).sort((a,b)=>a.tx.vence-b.tx.vence);
+  const out=[];let left=n;
+  for(const l of open){if(left<=0.5)break;const m=Math.min(left,l.rest);out.push({loanId:l.tx.id,monto:m});left-=m}
+  return out;
+}
+function seed(){
+  const now=Date.now();let s=11;const r=()=>(s=(s*16807)%2147483647)/2147483647;
+  const clients=[{id:'c1',name:'Martín Ferreyra'},{id:'c2',name:'Lucía Benítez'},{id:'c3',name:'Distribuidora Ramos SRL'},{id:'c4',name:'Gustavo Paz'},{id:'c5',name:'Carla Moretti'},{id:'c6',name:'Sergio Aguirre'},{id:'c7',name:'Inmobiliaria Del Sur'}];
+  const base={USD:{c:1385,v:1405},USDT:{c:1392,v:1418},EUR:{c:1495,v:1545},BRL:{c:236,v:254}};
+  const range={USD:[100,5000,50],USDT:[100,8000,50],EUR:[100,2000,50],BRL:[500,10000,100]};
+  const txs=[];let id=1;
+  const add=o=>{txs.push(Object.assign({id:'t'+(id++)},o));return 't'+(id-1)};
+  for(let d=50;d>=0;d--){
+    const n=d===0?7:1+Math.floor(r()*4);
+    for(let i=0;i<n;i++){
+      const ts=d===0?now-(n-i)*41*6e4:sod(now-d*DAY)+(9.5+r()*8)*36e5;
+      const cl=clients[Math.floor(r()*clients.length)].id;
+      const p=r();const drift=1-d*0.0011;
+      const m=r()<0.55?'USD':r()<0.5?'USDT':r()<0.5?'EUR':'BRL';
+      const [a,b,st]=range[m];const monto=Math.round((a+r()*(b-a))/st)*st;
+      const refC=Math.round(base[m].c*drift),refV=Math.round(base[m].v*drift);
+      const tipo=p<0.5?'compra':'venta';
+      const precio=tipo==='compra'?refC:refV;
+      const vend=(m==='USD'||m==='USDT')&&r()<0.5?(r()<0.5?'v1':'v2'):'';
+      const cv=!vend?{}:m==='USD'?{comPts:PUNTOS_MAX,comV:monto*PUNTOS_MAX}:{comPct:PCT_USDT,comV:monto*precio*PCT_USDT/100};
+      add(Object.assign({ts,tipo,moneda:m,monto,precio,ars:monto*precio,refC,refV,com:0,cuenta:tipo==='venta'&&r()<0.12,clienteId:cl,nota:'',vend},cv));
+    }
+  }
+  const loan=(d,cl,monto,tasa,meses)=>{const ts=sod(now-d*DAY)+11*36e5;const total=monto*(1+tasa/100*meses);return add({ts,tipo:'prestamo',moneda:'ARS',monto,ars:monto,tasa,meses,total,gan:total-monto,vence:ts+meses*30*DAY,clienteId:cl,nota:''})};
+  const l1=loan(42,'c4',2000000,8,1),l2=loan(24,'c6',3500000,7,2),l3=loan(6,'c2',1200000,8,1),l4=loan(70,'c1',1000000,8,1);
+  add({ts:sod(now-12*DAY)+15*36e5,tipo:'pago',moneda:'ARS',monto:1200000,ars:1200000,imput:[{loanId:l1,monto:1200000}],clienteId:'c4',nota:''});
+  add({ts:sod(now-40*DAY)+12*36e5,tipo:'pago',moneda:'ARS',monto:1080000,ars:1080000,imput:[{loanId:l4,monto:1080000}],clienteId:'c1',nota:''});
+  add({ts:sod(now-3*DAY)+13*36e5,tipo:'pago',moneda:'ARS',monto:1000000,ars:1000000,imput:[{loanId:l2,monto:1000000}],clienteId:'c6',nota:''});
+  add({ts:sod(now-35*DAY)+10*36e5,tipo:'caja',sub:'gasto',moneda:'ARS',monto:850000,ars:850000,clienteId:'',nota:'Alquiler'});
+  add({ts:sod(now-5*DAY)+10*36e5,tipo:'caja',sub:'gasto',moneda:'ARS',monto:850000,ars:850000,clienteId:'',nota:'Alquiler'});
+  add({ts:sod(now-20*DAY)+18*36e5,tipo:'caja',sub:'comision',vend:'v1',moneda:'ARS',monto:300000,ars:300000,clienteId:'',nota:''});
+  add({ts:sod(now-20*DAY)+18*36e5,tipo:'caja',sub:'comision',vend:'v2',moneda:'ARS',monto:250000,ars:250000,clienteId:'',nota:''});
+  add({ts:sod(now-15*DAY)+18*36e5,tipo:'caja',sub:'retiro',moneda:'USD',monto:2000,ars:2000*base.USD.c,clienteId:'',nota:'Retiro socio'});
+  txs.sort((a,b)=>a.ts-b.ts);
+  return {clients,txs,rates:base,ccDesc:2,rateLog:[{ts:now-52*6e4,txt:'USD 1385/1405 · USDT 1392/1418 · EUR 1495/1545 · BRL 236/254'}],
+    cajaInicial:{ARS:60000000,USD:60000,USDT:30000,EUR:10000,BRL:60000},arqueos:[],demo:true,vendedores:VENDEDORES.map(v=>Object.assign({},v))};
+}
+// Mostrador ya no existe: se borra junto con sus operaciones
+function sinMostrador(j){
+  if(j.clients.some(x=>x.id==='c0')){j.clients=j.clients.filter(x=>x.id!=='c0');j.txs=j.txs.filter(t=>t.clienteId!=='c0')}
+  return conVendedores(sinOcultos(j));
+}
+// datos guardados antes de que existieran los vendedores
+function conVendedores(j){
+  if(!j.vendedores)j.vendedores=VENDEDORES.map(v=>Object.assign({},v));
+  return j;
+}
+// cheques (con su cobro o rechazo) y cobranzas quedan fuera por ahora: se borran
+const OCULTOS=['cheque','chequecobro','chequerech','cobranza'];
+function sinOcultos(j){
+  j.txs=j.txs.filter(t=>!OCULTOS.includes(t.tipo));
+  return j;
+}
+function load(){
+  let raw=null;try{raw=localStorage.getItem(KEY)}catch(e){}
+  if(raw){
+    try{const j=JSON.parse(raw);if(j&&j.txs&&j.clients)return sinMostrador(j)}catch(e){}
+    // no pisar datos ilegibles: se guarda una copia antes de seguir
+    try{localStorage.setItem(KEY+'-corrupto-'+Date.now(),raw)}catch(e){}
+  }
+  return seed();
+}
+const blankForm=(o={})=>Object.assign({tipo:'compra',moneda:'USD',monto:'',precio:'',cc:false,com:'',cuenta:false,clienteId:'',tasa:'',meses:'1',vto:'',loanId:'',chequeId:'',sub:'gasto',vend:'',comPct:'',nota:'',editId:''},o);
+
+const txToForm=tx=>{const im=imputs(tx);return {editId:tx.id,tipo:tx.tipo,clienteId:tx.clienteId,moneda:tx.moneda,monto:String(tx.monto),precio:isFx(tx.tipo)?String(tx.precio):'',cc:!!tx.cc,com:tx.com?String(tx.com):'',cuenta:!!tx.cuenta,tasa:tx.tasa!=null?String(tx.tasa):'',meses:String(tx.meses||1),vto:tx.vto||'',loanId:tx.tipo==='pago'?(im.length===1?im[0].loanId:im.length?'':'cc'):'',chequeId:tx.chequeId||'',sub:tx.sub||'gasto',vend:tx.vend||'',comPct:tx.comPct!=null?String(tx.comPct):'',nota:tx.nota||''}};
+const CAMPOS=[['clienteId','cliente'],['moneda','moneda'],['monto','monto'],['precio','precio'],['com','comisión'],['tasa','tasa'],['meses','meses'],['vto','vencimiento'],['sub','concepto'],['vend','vendedor'],['comPct','comisión vendedor %'],['cuenta','cuenta corriente'],['cc','cara chica'],['nota','nota']];
+// qué cambió entre la versión anterior y la corregida; queda como motivo en el historial
+function cambios(a,b,cmap){
+  const sh=(k,v)=>k==='clienteId'||k==='vend'?(cmap[v]||{name:'—'}).name:v===true?'sí':v===''?'—':v;
+  const out=[];
+  CAMPOS.forEach(([k,l])=>{const x=a[k]||'',y=b[k]||'';if(String(x)!==String(y))out.push(l+': '+sh(k,x)+' → '+sh(k,y))});
+  if((a.chequeId||'')!==(b.chequeId||''))out.push('cheque');
+  if(JSON.stringify(imputs(a))!==JSON.stringify(imputs(b)))out.push('imputación');
+  return out;
+}
+
+class Component extends DCLogic {
+  state=(()=>{const d=load();return Object.assign(d,{view:'resumen',modal:false,form:blankForm(),filtro:'todos',q:'',selClient:'c1',newClient:'',arqIn:{},rateDraft:null,ccDraft:null,month:mkey(Date.now()),toast:'',saveErr:false,verArch:false,monedaSel:null,vendSel:null,soloPend:false,inicio:null})})();
+  componentDidMount(){
+    try{this.saved=localStorage.getItem(KEY)}catch(e){}
+    this.key=e=>{
+      const tag=(e.target.tagName||'').toLowerCase();
+      if(e.key==='Escape'){if(this.state.modal||this.state.monedaSel||this.state.vendSel||this.state.inicio)this.setState({modal:false,monedaSel:null,vendSel:null,inicio:null});return}
+      if(this.state.inicio||tag==='input'||tag==='select'||tag==='textarea'||e.metaKey||e.ctrlKey||e.altKey)return;
+      if(e.key==='n'||e.key==='N'){e.preventDefault();this.openOp()}
+      const i=parseInt(e.key,10);if(i>=1&&i<=7)this.setState({view:NAV[i-1][0],modal:false,monedaSel:null,vendSel:null});
+    };
+    // otra pestaña guardó: tomar sus datos en vez de pisarlos
+    this.onStorage=e=>{
+      if(e.key!==KEY||!e.newValue||e.newValue===this.saved)return;
+      try{const j=JSON.parse(e.newValue);if(!j||!j.txs)return;this.saved=e.newValue;this.setState(pick(j));this.flash('Datos actualizados desde otra pestaña')}catch(x){}
+    };
+    window.addEventListener('keydown',this.key);window.addEventListener('storage',this.onStorage);
+    this.tick=setInterval(()=>this.forceUpdate(),30000);
+  }
+  componentWillUnmount(){window.removeEventListener('keydown',this.key);window.removeEventListener('storage',this.onStorage);clearInterval(this.tick)}
+  componentDidUpdate(){
+    const j=dataJson(this.state);if(j===this.saved)return;
+    try{localStorage.setItem(KEY,j);this.saved=j;if(this.state.saveErr)this.setState({saveErr:false})}
+    catch(e){if(!this.state.saveErr)this.setState({saveErr:true})}
+  }
+  flash(t){this.setState({toast:t});clearTimeout(this.tt);this.tt=setTimeout(()=>this.setState({toast:''}),2600)}
+  openOp(o={}){const f=blankForm(o);if(f.tipo==='caja'&&!o.moneda)f.moneda='ARS';this.setState({modal:true,quickClient:false,monedaSel:null,vendSel:null,form:f})}
+  rateFor(f){const o=f.editId&&this.state.txs.find(t=>t.id===f.editId);return o&&isFx(o.tipo)&&o.moneda===f.moneda?{c:o.refC,v:o.refV}:this.state.rates[f.moneda]}
+  defPrecio(f,r=this.state.rates[f.moneda]){if(!r)return 0;return f.tipo==='compra'?Math.round(r.c*(f.cc&&f.moneda==='USD'?1-this.state.ccDesc/100:1)*100)/100:r.v}
+  build(f,D){
+    const b=this.build0(f,D);
+    if(b.tx){
+      b.warn=b.warn||[];
+      if(f.editId)b.tx.reemplazaA=f.editId;
+      const e=eff(b.tx);for(const k in e){const nv=(D.caja[k]||0)+e[k];if(e[k]<0&&nv<-0.5)b.warn.push('La caja '+k+' quedaría en '+money(nv,k))}
+    }
+    return b;
+  }
+  build0(f,D){
+    // al corregir se mantiene la fecha original: vencimientos y días se calculan desde ahí
+    const S=this.state,n=num(f.monto),orig=f.editId&&S.txs.find(t=>t.id===f.editId),now=orig?orig.ts:Date.now(),warn=[];
+    const b={id:'t'+Date.now(),ts:now,tipo:f.tipo,clienteId:f.clienteId,nota:f.nota};
+    if(f.tipo==='chequecobro'||f.tipo==='chequerech'){
+      const ch=D.cartera.find(c=>c.id===f.chequeId);
+      if(!ch)return {err:'Elegí un cheque en cartera'};
+      return {tx:Object.assign(b,{clienteId:ch.clienteId,moneda:'ARS',monto:ch.monto,ars:ch.monto,chequeId:ch.id})};
+    }
+    if(!(n>0))return {err:'Ingresá un monto'};
+    if(!NOCLI.includes(f.tipo)&&!f.clienteId)return {err:'Elegí un cliente'};
+    if(isFx(f.tipo)){
+      const r=this.rateFor(f),ref=this.defPrecio(f,r),precio=num(f.precio)||ref;
+      if(ref&&Math.abs(precio/ref-1)>0.05)warn.push('El precio se aleja más de 5% de la cotización ('+fmt2(ref)+')');
+      const tx=Object.assign(b,{moneda:f.moneda,monto:n,precio,ars:n*precio,refC:r.c,refV:r.v,cc:f.cc&&f.moneda==='USD',com:num(f.com),cuenta:f.cuenta});
+      const vend=(S.vendedores||[]).some(v=>v.id===f.vend)?f.vend:'';
+      if(vend){
+        tx.vend=vend;
+        if(f.moneda==='USD'){tx.comPts=puntosVend(f.tipo,precio,ref);tx.comV=n*tx.comPts}
+        else if(f.moneda==='USDT'){
+          if(f.comPct!==''&&num(f.comPct)<0)return {err:'La comisión no puede ser negativa'};
+          tx.comPct=f.comPct===''?PCT_USDT:num(f.comPct);tx.comV=tx.ars*tx.comPct/100;
+        }
+      }
+      return {warn,tx};
+    }
+    if(f.tipo==='cheque'){
+      const te=tasaErr(f.tasa,'el descuento');if(te)return {err:te};
+      const t=num(f.tasa),vt=vtoTs(f.vto),dias=vt?Math.max(1,Math.ceil((vt-sod(now))/DAY)):null,pct=dias?t*dias/30:t;
+      return {tx:Object.assign(b,{moneda:'ARS',monto:n,tasa:t,dias,desc:pct,gan:n*pct/100,ars:n*(1-pct/100),vto:f.vto})};
+    }
+    if(f.tipo==='prestamo'){
+      const te=tasaErr(f.tasa,'el interés');if(te)return {err:te};
+      const t=num(f.tasa),m=Math.max(1,num(f.meses)),total=n*(1+t/100*m);
+      return {tx:Object.assign(b,{moneda:'ARS',monto:n,ars:n,tasa:t,meses:m,total,gan:total-n,vence:now+m*30*DAY})};
+    }
+    if(f.tipo==='cobranza'){const c=num(f.com);return {tx:Object.assign(b,{moneda:'ARS',monto:n,ars:n,com:c,gan:n*c/100})}}
+    if(f.tipo==='pago'){return {tx:Object.assign(b,{moneda:'ARS',monto:n,ars:n,imput:autoImput(n,f.clienteId,D,f.loanId)})}}
+    if(f.tipo==='pagoent'){return {tx:Object.assign(b,{moneda:'ARS',monto:n,ars:n})}}
+    if(f.tipo==='caja'){
+      const m=ALL.includes(f.moneda)?f.moneda:'ARS',sub=SL[f.sub]?f.sub:'gasto';
+      if(sub==='comision'){if(!(S.vendedores||[]).some(v=>v.id===f.vend))return {err:'Elegí el vendedor'};b.vend=f.vend}
+      return {tx:Object.assign(b,{clienteId:'',moneda:m,monto:n,sub,ars:n*(m==='ARS'?1:orig&&orig.tipo==='caja'&&orig.moneda===m?orig.ars/orig.monto:S.rates[m].c)})};
+    }
+    return {err:'Tipo de operación desconocido'};
+  }
+  bloqueo(tx,D){
+    if(tx.tipo==='prestamo'&&D.act.some(t=>imputs(t).some(i=>i.loanId===tx.id)))return 'Primero anulá los pagos imputados a este préstamo';
+    if(tx.tipo==='cheque'&&D.chqDone[tx.id])return 'Primero anulá el cobro o rechazo de este cheque';
+    return '';
+  }
+  editar(tx,D){
+    const m=this.bloqueo(tx,D);if(m){this.flash(m);return}
+    this.setState({modal:true,quickClient:false,form:blankForm(txToForm(tx))});
+  }
+  anular(tx,D){
+    const bl=this.bloqueo(tx,D);if(bl){this.flash(bl);return}
+    let motivo='';
+    if(this.props.confirmarAnulacion??true){motivo=window.prompt('¿Anular esta operación? Se revierte en caja y saldos.\nMotivo (opcional):','');if(motivo===null)return}
+    this.setState(s=>({txs:s.txs.map(x=>x.id===tx.id?Object.assign({},x,{anulada:{ts:Date.now(),motivo:String(motivo).trim()}}):x)}));
+    this.flash('Operación anulada');
+  }
+  renderVals(){
+    const S=this.state,now=Date.now(),t0=sod(now);
+    const cmap=Object.fromEntries(S.clients.map(c=>[c.id,c]));
+    const D=derive(S),{act,byId,caja,saldo,cartera}=D;
+    const G=tx=>tx.anulada?0:gan(tx,D);
+    const cliGan={},cliOps={};
+    act.forEach(tx=>{cliGan[tx.clienteId]=(cliGan[tx.clienteId]||0)+G(tx);cliOps[tx.clienteId]=(cliOps[tx.clienteId]||0)+1});
+    const vmap=Object.fromEntries((S.vendedores||[]).map(v=>[v.id,v])),vname=id=>(vmap[id]||{name:''}).name;
+    const cname=tx=>tx.tipo==='caja'?(SL[tx.sub]||{l:'Caja'}).l+(tx.vend?' · '+vname(tx.vend):''):(cmap[tx.clienteId]||{name:'—'}).name;
+    const row=tx=>{
+      const t=TL[tx.tipo]||{l:tx.tipo,c:'#9aa1aa'},fx=isFx(tx.tipo),an=!!tx.anulada,gv=an?0:gan(tx,D)||resCaja(tx),cv=an?0:ccEff(tx),ed=an&&!!tx.anulada.reemplazadaPor;
+      return {id:tx.id,hora:hhmm(tx.ts),fecha:ddmm(tx.ts),tipoL:t.s||t.l,tipoColor:t.c,cliente:cname(tx),
+        monto:money(tx.tipo==='caja'?((SL[tx.sub]||{s:1}).s)*tx.monto:tx.monto,tx.moneda),
+        precio:fx?fmt2(tx.precio):tx.tipo==='cheque'?fmt2(tx.desc??tx.tasa)+'%':tx.tasa!=null?tx.tasa+'%':tx.com?tx.com+'%':'',
+        ars:money(tx.ars),gan:gv?money(gv):'',ganColor:gv<0?'#ef6b5e':'#4cc38a',
+        tag:an?(ed?'EDITADA':'ANULADA'):tx.cuenta?'CTA CTE':tx.cc?'CARA CHICA':tx.reemplazaA?'CORREGIDA':'',tagColor:an&&!ed?'#ef6b5e':'#f2b544',
+        op:an?'.45':'1',deco:an?'line-through':'none',activa:!an,
+        tip:an?(ed?'Editada el ':'Anulada el ')+ddmm(tx.anulada.ts)+' '+hhmm(tx.anulada.ts)+(tx.anulada.motivo?' · '+tx.anulada.motivo:''):(tx.nota||''),
+        cc:cv?money(cv):'',ccColor:cv>0?'#ef6b5e':'#4cc38a',
+        anular:()=>this.anular(tx,D),editar:()=>this.editar(tx,D)};
+    };
+    const desc=S.txs.slice().sort((a,b)=>b.ts-a.ts);
+    const hoy=desc.filter(t=>t.ts>=t0&&!t.anulada);
+    const ganHoy=hoy.reduce((a,t)=>a+G(t),0);
+    const mk=mkey(now),mesTx=act.filter(t=>mkey(t.ts)===mk),ganMes=mesTx.reduce((a,t)=>a+G(t),0);
+    const nosDeben=Object.values(saldo).filter(v=>v>0).reduce((a,v)=>a+v,0);
+    const leDebemos=-Object.values(saldo).filter(v=>v<0).reduce((a,v)=>a+v,0);
+    const volHoy=hoy.filter(t=>isFx(t.tipo)).reduce((a,t)=>a+t.ars,0);
+    const go=v=>()=>this.setState({view:v});
+    const loans=D.loans.map(({tx:t,pg,rest})=>{
+      const venc=now>t.vence,dias=Math.ceil((t.vence-now)/DAY),open=rest>0.5;
+      const estado=!open?'Cancelado':venc?'Vencido hace '+Math.abs(dias)+' d':'Vence en '+dias+' d';
+      return {id:t.id,clienteId:t.clienteId,rest,abierto:open,cliente:cmap[t.clienteId]?.name||'—',capital:money(t.monto),tasa:t.tasa+'% × '+t.meses,total:money(t.total),pagado:money(pg),restante:money(rest),
+        estado,estadoColor:!open?'#5f6670':venc?'#ef6b5e':dias<=7?'#f2b544':'#9aa1aa',vence:t.vence,
+        pago:()=>this.openOp({tipo:'pago',clienteId:t.clienteId,loanId:t.id,monto:String(Math.round(rest))})};
+    }).sort((a,b)=>(b.abierto-a.abierto)||(a.vence-b.vence));
+    const nav=NAV.map(([k,l],i)=>({l,key:String(i+1),bg:S.view===k?'#1d2126':'transparent',fg:S.view===k?'#e8eaed':'#9aa1aa',go:go(k)}));
+    const d=new Date(now);
+    const title=NAV.find(n=>n[0]===S.view)[1];
+    const clock=['dom','lun','mar','mié','jue','vie','sáb'][d.getDay()]+' '+d.getDate()+' '+MES[d.getMonth()].slice(0,3)+' · '+hhmm(now);
+    const rateRows=CUR.map(m=>({m,c:fmt2(S.rates[m].c),v:fmt2(S.rates[m].v),spread:fmt2(S.rates[m].v-S.rates[m].c)}));
+    const totalEquiv=caja.ARS+CUR.reduce((a,m)=>a+caja[m]*S.rates[m].c,0);
+    // operaciones
+    const q=S.q.trim().toLowerCase();
+    const opList=desc.filter(t=>!t.anulada&&(S.filtro==='todos'||t.tipo===S.filtro)&&(!q||(cname(t)+' '+(t.nota||'')).toLowerCase().includes(q)));
+    const filtros=[{k:'todos',l:'Todas'}].concat(TIPOS).map(t=>{const a=S.filtro===t.k;return {l:t.l,bg:a?'#262b31':'transparent',bd:a?'#3a4048':'#262b31',fg:a?'#e8eaed':'#9aa1aa',go:()=>this.setState({filtro:t.k})}});
+    // clientes
+    const sel=cmap[S.selClient]?S.selClient:(S.clients.find(c=>!c.archivado)||S.clients[0]||{id:''}).id;const sc=cmap[sel]||{id:'',name:'Sin clientes'};
+    const sv=saldo[sel]||0;
+    const clientRows=S.clients.filter(c=>!c.archivado||S.verArch||c.id===sel).map(c=>{const v=saldo[c.id]||0;return {name:c.name+(c.archivado?' (archivado)':''),saldo:v?money(v):'—',color:v>0?'#ef6b5e':v<0?'#4cc38a':'#5f6670',bg:c.id===sel?'#1d2126':'transparent',go:()=>this.setState({selClient:c.id})}});
+    const cliTx=sel?desc.filter(t=>!t.anulada&&t.clienteId===sel):[];
+    const setCli=(id,o)=>this.setState(s=>({clients:s.clients.map(c=>c.id===id?Object.assign({},c,o):c)}));
+    const nArch=S.clients.filter(c=>c.archivado).length,hasOps=S.txs.some(t=>t.clienteId===sel),arch=!!sc.archivado,fijo=!sel;
+    const renameCli=()=>{const n=window.prompt('Nombre del cliente:',sc.name);if(n===null)return;const t=n.trim();if(!t){this.flash('El nombre no puede quedar vacío');return}if(t===sc.name)return;setCli(sel,{name:t});this.flash('Nombre actualizado')};
+    // solo sin operaciones (cuentan las anuladas): si no, el historial quedaría sin nombre
+    const delCli=()=>{if(!window.confirm('¿Eliminar a '+sc.name+'? No se puede deshacer.'))return;this.setState(s=>({clients:s.clients.filter(c=>c.id!==sel)}));this.flash('Cliente eliminado')};
+    const archCli=()=>{
+      if(Math.abs(sv)>0.5){this.flash('No se puede archivar: '+(sv>0?'te debe ':'le debés ')+money(Math.abs(sv)));return}
+      if(D.loans.some(l=>l.rest>0.5&&l.tx.clienteId===sel)){this.flash('No se puede archivar: tiene préstamos abiertos');return}
+      if(cartera.some(c=>c.clienteId===sel)){this.flash('No se puede archivar: tiene cheques en cartera');return}
+      setCli(sel,{archivado:true});this.flash('Cliente archivado');
+    };
+    const addClient=()=>{const n=S.newClient.trim();if(!n){this.flash('Escribí el nombre del cliente');return}const id='c'+Date.now();this.setState(s=>({clients:s.clients.concat({id,name:n}),newClient:'',selClient:id,quickClient:false,form:s.modal?Object.assign({},s.form,{clienteId:id}):s.form}));this.flash('Cliente agregado: '+n)};
+    // cuentas
+    const ctaRows=S.clients.filter(c=>Math.abs(saldo[c.id]||0)>0.5).sort((a,b)=>saldo[b.id]-saldo[a.id]).map(c=>{const v=saldo[c.id];return {name:c.name,l:v>0?'Te debe':'Le debés',pagoL:v>0?'Registrar cobro':'Pagarle',saldo:money(Math.abs(v)),color:v>0?'#ef6b5e':'#4cc38a',go:()=>this.setState({view:'clientes',selClient:c.id}),pago:()=>this.openOp(v>0?{tipo:'pago',clienteId:c.id,monto:String(Math.round(v))}:{tipo:'pagoent',clienteId:c.id,monto:String(Math.round(-v))})}});
+    const vencido=loans.filter(l=>l.abierto&&l.vence<now).reduce((a,l)=>a+l.rest,0);
+    // caja
+    const arqRows=ALL.map(m=>{const raw=S.arqIn[m]??'';const dif=raw===''?null:num(raw)-caja[m];return {m,sis:money(caja[m],m),val:raw,set:e=>{const v=e.target.value;this.setState(s=>({arqIn:Object.assign({},s.arqIn,{[m]:v})}))},dif:dif==null?'—':Math.abs(dif)<0.5?'OK':(dif>0?'+':'')+money(dif,m),difColor:dif==null?'#5f6670':Math.abs(dif)<0.5?'#4cc38a':'#ef6b5e'}});
+    const saveArqueo=adj=>()=>{
+      const rows=ALL.filter(m=>(S.arqIn[m]??'')!=='').map(m=>({m,dif:num(S.arqIn[m])-caja[m]}));
+      if(!rows.length){this.flash('Cargá al menos una moneda contada');return}
+      const ts=Date.now();
+      const ajustes=adj?rows.filter(r=>Math.abs(r.dif)>=0.5).map((r,i)=>({id:'t'+ts+'a'+i,ts,tipo:'caja',clienteId:'',moneda:r.m,monto:Math.abs(r.dif),sub:r.dif>0?'ajmas':'ajmenos',ars:Math.abs(r.dif)*(r.m==='ARS'?1:S.rates[r.m].c),nota:'Ajuste por arqueo'})):[];
+      this.setState(s=>({arqueos:[{ts,rows,ajustado:ajustes.length>0}].concat(s.arqueos),arqIn:{},txs:s.txs.concat(ajustes)}));
+      this.flash(ajustes.length?'Arqueo guardado y caja ajustada':'Arqueo guardado');
+    };
+    const arqHist=S.arqueos.map(a=>{const bad=a.rows.filter(r=>Math.abs(r.dif)>=0.5);return {t:ddmm(a.ts)+' '+hhmm(a.ts)+(a.ajustado?' · ajustado':''),txt:bad.length?bad.map(r=>r.m+' '+(r.dif>0?'+':'')+money(r.dif,r.m)).join(' · '):a.rows.map(r=>r.m).join(', ')+' sin diferencias',color:bad.length?'#ef6b5e':'#4cc38a'}});
+    const cartRows=cartera.slice().sort((a,b)=>(vtoTs(a.vto)||9e15)-(vtoTs(b.vto)||9e15)).map(c=>{
+      const vt=vtoTs(c.vto),viejo=vt&&vt<now-30*DAY;
+      return {cliente:cmap[c.clienteId]?.name||'—',monto:money(c.monto),vto:vt?ddmm(vt):'sin fecha',
+        vtoL:!vt?'':vt>now?'· en '+Math.ceil((vt-now)/DAY)+' d':viejo?'· plazo vencido':'· al cobro',
+        vtoColor:!vt?'#5f6670':vt>now?'#9aa1aa':viejo?'#ef6b5e':'#f2b544',
+        cobrar:()=>this.openOp({tipo:'chequecobro',chequeId:c.id,clienteId:c.clienteId}),
+        rechazar:()=>this.openOp({tipo:'chequerech',chequeId:c.id,clienteId:c.clienteId})};
+    });
+    // comisiones de vendedores: lo generado por sus operaciones menos lo que ya se les pagó
+    const vendRows=(S.vendedores||[]).map(v=>{
+      const ops=act.filter(t=>isFx(t.tipo)&&t.vend===v.id),mes=ops.filter(t=>mkey(t.ts)===mkey(now)),sum=a=>a.reduce((x,t)=>x+(t.comV||0),0);
+      const pagado=act.filter(t=>t.tipo==='caja'&&t.sub==='comision'&&t.vend===v.id).reduce((x,t)=>x+t.ars,0),debe=sum(ops)-pagado;
+      return {name:v.name,go:()=>this.setState({vendSel:v.id,soloPend:false}),ops:mes.length+' ops',mes:money(sum(mes)),
+        debe:money(debe),debeColor:debe>0.5?'#f2b544':debe<-0.5?'#ef6b5e':'#9aa1aa',
+        pagar:()=>this.openOp({tipo:'caja',sub:'comision',vend:v.id,moneda:'ARS',monto:debe>0.5?String(Math.round(debe)):''})};
+    });
+    // historial de un vendedor: sus operaciones y los pagos. Lo pagado cubre primero las comisiones más viejas,
+    // así se ve qué operaciones forman lo que todavía se le debe.
+    const vSel=S.vendSel&&vmap[S.vendSel]?S.vendSel:null;
+    const vHist=vSel?act.filter(t=>t.vend===vSel&&(isFx(t.tipo)||(t.tipo==='caja'&&t.sub==='comision'))).sort((a,b)=>a.ts-b.ts):[];
+    let vPag=vHist.filter(t=>t.tipo==='caja').reduce((a,t)=>a+t.ars,0),vGen=0,vDebe=0,vPend=0;
+    const vPagTot=vPag;
+    const vRows=vHist.map(t=>{
+      const fecha=ddmm(t.ts),hora=hhmm(t.ts);
+      if(t.tipo==='caja'){vDebe-=t.ars;return {fecha,hora,tipoL:'Pago',tipoColor:'#9aa1aa',detalle:t.nota||'Pago a vendedor',com:'−'+money(t.ars),comColor:'#ef6b5e',estado:'',estColor:'#9aa1aa',debe:money(vDebe),pend:false}}
+      const c=t.comV||0,cub=Math.min(c,vPag);vPag-=cub;vGen+=c;vDebe+=c;const falta=c-cub,pend=falta>0.5;if(pend)vPend++;
+      const tp=TL[t.tipo];
+      return {fecha,hora,tipoL:tp.l+' '+fmt2(t.monto)+' '+t.moneda,tipoColor:tp.c,
+        detalle:(cmap[t.clienteId]||{name:'—'}).name+' · a '+fmt2(t.precio)+(t.comPts!=null?' · '+fmt2(t.comPts)+' pts':t.comPct!=null?' · '+fmt2(t.comPct)+'%':''),
+        com:c?'+'+money(c):'—',comColor:c?'#4cc38a':'#5f6670',
+        estado:!c?'sin comisión':!pend?'pagada':cub>0.5?'falta '+money(falta):'pendiente',estColor:!c?'#5f6670':!pend?'#9aa1aa':'#f2b544',
+        debe:money(vDebe),pend};
+    });
+    const vRowsShow=(S.soloPend?vRows.filter(r=>r.pend):vRows).slice().reverse();
+    const vend={abierto:!!vSel,name:vSel?vmap[vSel].name:'',gen:money(vGen),pag:money(vPagTot),debe:money(vDebe),debeColor:vDebe>0.5?'#f2b544':'#e8eaed',
+      pendL:vPend?vPend+(vPend===1?' operación pendiente de pago':' operaciones pendientes de pago'):'No hay comisiones pendientes',
+      rows:vRowsShow,vacio:!vRowsShow.length,vacioL:S.soloPend?'No hay comisiones pendientes.':'Todavía no tiene operaciones.',
+      filtroL:S.soloPend?'Ver todo':'Solo pendientes',toggle:()=>this.setState(s=>({soloPend:!s.soloPend})),
+      cerrar:()=>this.setState({vendSel:null}),
+      pagar:()=>this.openOp({tipo:'caja',sub:'comision',vend:vSel,moneda:'ARS',monto:vDebe>0.5?String(Math.round(vDebe)):''})};
+    // historial de una moneda: del saldo inicial al saldo actual, sumando cada movimiento
+    const mSel=S.monedaSel,iniM=mSel?S.cajaInicial[mSel]||0:0;let sM=iniM,ingM=0,egrM=0;
+    const movRows=mSel?act.map(t=>[t,eff(t)[mSel]||0]).filter(x=>x[1]).sort((a,b)=>a[0].ts-b[0].ts).map(([t,v])=>{
+      sM+=v;if(v>0)ingM+=v;else egrM+=v;
+      const tp=TL[t.tipo]||{l:t.tipo,c:'#9aa1aa'};
+      return {fecha:ddmm(t.ts),hora:hhmm(t.ts),tipoL:tp.l,tipoColor:tp.c,detalle:cname(t),nota:t.nota||'',mov:(v>0?'+':'')+money(v,mSel),movColor:v>0?'#4cc38a':'#ef6b5e',saldo:money(sM,mSel),saldoColor:sM<0?'#ef6b5e':'#e8eaed'};
+    }):[];
+    const mov={abierto:!!mSel,m:mSel||'',ini:money(iniM,mSel||'ARS'),ing:'+'+money(ingM,mSel||'ARS'),egr:money(egrM,mSel||'ARS'),saldo:money(sM,mSel||'ARS'),rows:movRows,vacio:!movRows.length,cerrar:()=>this.setState({monedaSel:null})};
+    // cotizaciones
+    const dr=S.rateDraft||Object.fromEntries(CUR.map(m=>[m,{c:String(S.rates[m].c),v:String(S.rates[m].v)}]));
+    const setDr=(m,k)=>e=>{const v=e.target.value;this.setState(s=>{const cur=s.rateDraft||Object.fromEntries(CUR.map(x=>[x,{c:String(s.rates[x].c),v:String(s.rates[x].v)}]));return {rateDraft:Object.assign({},cur,{[m]:Object.assign({},cur[m],{[k]:v})})}})};
+    const draftRows=CUR.map(m=>({m,c:dr[m].c,v:dr[m].v,setC:setDr(m,'c'),setV:setDr(m,'v'),spread:fmt2(num(dr[m].v)-num(dr[m].c))}));
+    const saveRates=()=>{
+      const rates=Object.fromEntries(CUR.map(m=>[m,{c:num(dr[m].c),v:num(dr[m].v)}]));
+      if(CUR.some(m=>!(rates[m].c>0&&rates[m].v>=rates[m].c))){this.flash('Revisá: la venta tiene que ser mayor o igual a la compra');return}
+      const txt=CUR.map(m=>m+' '+fmt2(rates[m].c)+'/'+fmt2(rates[m].v)).join(' · ');
+      this.setState(s=>({rates,ccDesc:s.ccDraft!=null?num(s.ccDraft):s.ccDesc,ccDraft:null,rateDraft:null,rateLog:[{ts:Date.now(),txt}].concat(s.rateLog).slice(0,40)}));this.flash('Cotizaciones actualizadas');
+    };
+    // reportes
+    const months=[2,1,0].map(i=>{const dd=new Date(d.getFullYear(),d.getMonth()-i,1);const k=mkey(dd.getTime());const a=S.month===k;return {k,l:MES[dd.getMonth()][0].toUpperCase()+MES[dd.getMonth()].slice(1)+' '+dd.getFullYear(),bg:a?'#262b31':'transparent',bd:a?'#3a4048':'#262b31',fg:a?'#e8eaed':'#9aa1aa',go:()=>this.setState({month:k})}});
+    const [yy,mm]=S.month.split('-').map(Number);const nd=new Date(yy,mm,0).getDate();
+    const rTx=act.filter(t=>mkey(t.ts)===S.month);
+    const perDay=Array(nd).fill(0);rTx.forEach(t=>{perDay[new Date(t.ts).getDate()-1]+=G(t)});
+    const mx=Math.max(1,...perDay);
+    const isCurM=S.month===mk;
+    const bars=perDay.map((v,i)=>({h:(Math.max(0,v)/mx*100).toFixed(1)+'%',label:(i+1)%5===0||i===0?String(i+1):'',tip:(i+1)+'/'+mm+': '+money(v),color:isCurM&&i+1===d.getDate()?'#f2b544':v?'#4c5560':'#22262b'}));
+    const rGan=rTx.reduce((a,t)=>a+G(t),0),rRes=rTx.reduce((a,t)=>a+resCaja(t),0);
+    // el interés cobrado (pagos imputados) cuenta como ganancia de préstamos
+    const bucket=t=>t.tipo==='pago'?'prestamo':t.tipo;
+    const bt=TIPOS.filter(t=>['compra','venta','cheque','prestamo','cobranza'].includes(t.k)).map(t=>({l:t.k==='prestamo'?'Préstamo (interés cobrado)':t.l,color:t.c,val:rTx.filter(x=>bucket(x)===t.k).reduce((a,x)=>a+G(x),0)}));
+    const btMax=Math.max(1,...bt.map(b=>b.val));
+    const byTipo=bt.map(b=>({l:b.l,color:b.color,v:money(b.val),pct:(Math.max(0,b.val)/btMax*100).toFixed(1)+'%'}));
+    const volRows=CUR.map(m=>({m,c:money(rTx.filter(t=>t.tipo==='compra'&&t.moneda===m).reduce((a,t)=>a+t.monto,0),m),v:money(rTx.filter(t=>t.tipo==='venta'&&t.moneda===m).reduce((a,t)=>a+t.monto,0),m)}));
+    const cg={};rTx.forEach(t=>{if(t.clienteId)cg[t.clienteId]=(cg[t.clienteId]||0)+G(t)});
+    const topCli=Object.entries(cg).sort((a,b)=>b[1]-a[1]).slice(0,6).map(([id,v])=>({name:cmap[id]?.name||'—',v:money(v)}));
+    const exportCsv=()=>{
+      const h=['fecha','hora','tipo','cliente','moneda','monto','precio_o_tasa','total_ars','ganancia','cuenta_corriente','estado','motivo_anulacion','nota','vendedor','comision_vendedor'];
+      const lines=[h.join(';')].concat(S.txs.map(t=>[new Date(t.ts).toLocaleDateString('es-AR'),hhmm(t.ts),(TL[t.tipo]||{l:t.tipo}).l,clean(cname(t)),t.moneda,t.tipo==='caja'?((SL[t.sub]||{s:1}).s)*t.monto:t.monto,isFx(t.tipo)?t.precio:t.tipo==='cheque'?(t.desc??t.tasa):(t.tasa??t.com??''),Math.round(t.ars),Math.round(t.anulada?0:gan(t,D)||resCaja(t)),!t.anulada&&ccEff(t)?Math.round(ccEff(t)):'',t.anulada?(t.anulada.reemplazadaPor?'editada':'anulada'):'activa',t.anulada?clean(t.anulada.motivo):'',clean(t.nota),clean(vname(t.vend)),t.comV?Math.round(t.comV):''].join(';')));
+      const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+lines.join('\n')],{type:'text/csv'}));a.download='norbix-operaciones.csv';a.click();
+    };
+    // form
+    const F=S.form,setF=o=>this.setState(s=>({form:Object.assign({},s.form,o)}));
+    const on={};['monto','precio','com','clienteId','tasa','meses','vto','loanId','chequeId','sub','vend','comPct','nota'].forEach(k=>on[k]=e=>setF({[k]:e.target.value}));
+    on.moneda=e=>setF({moneda:e.target.value,precio:''});on.cc=e=>setF({cc:e.target.checked,precio:''});on.cuenta=e=>setF({cuenta:e.target.checked});
+    const tipoBtns=TIPOS.map(t=>{const a=F.tipo===t.k;return {l:t.l,bg:a?'#262b31':'transparent',bd:a?t.c:'#262b31',fg:a?'#e8eaed':'#9aa1aa',go:()=>setF({tipo:t.k,precio:'',tasa:'',com:'',cuenta:false,loanId:'',chequeId:'',moneda:t.k==='caja'?'ARS':F.moneda==='ARS'?'USD':F.moneda})}});
+    const Dx=S.modal&&F.editId?derive(Object.assign({},S,{txs:S.txs.filter(t=>t.id!==F.editId)})):D;
+    const built=S.modal?this.build(F,Dx):{};
+    const preview=[];
+    if(built.tx){
+      const tx=built.tx;
+      if(tx.tipo==='prestamo')preview.push({l:'A devolver',v:money(tx.total),color:'#e8eaed'},{l:'Vence',v:ddmm(tx.vence),color:'#e8eaed'},{l:'Interés (se reconoce al cobrar)',v:money(tx.gan),color:'#4cc38a'});
+      else if(tx.tipo==='cheque'){preview.push({l:'Le pagás',v:money(tx.ars),color:'#e8eaed'});if(tx.dias)preview.push({l:'Descuento',v:fmt2(tx.desc)+'% · '+tx.dias+' días',color:'#e8eaed'})}
+      else if(isFx(tx.tipo)){preview.push({l:'Total ARS',v:money(tx.ars),color:'#e8eaed'});if(comArs(tx))preview.push({l:tx.tipo==='compra'?'Le pagás (menos comisión)':'Te paga (más comisión)',v:money(netoArs(tx)),color:'#e8eaed'})}
+      else if(tx.tipo==='cobranza')preview.push({l:'Total ARS',v:money(tx.ars),color:'#e8eaed'});
+      if(isFx(tx.tipo)){
+        const Dp=derive(Object.assign({},S,{txs:Dx.act.concat(tx)})),g=gan(tx,Dp),cp=tx.tipo==='compra';
+        preview.push({l:'Costo promedio '+tx.moneda+(cp?' queda en':''),v:fmt2(cp?Dp.pos[tx.moneda].avg:Dp.fxInfo[tx.id].costo/tx.monto),color:'#e8eaed'});
+        if(tx.vend)preview.push({l:'Comisión '+vname(tx.vend),v:tx.comPts!=null?money(tx.comV)+' ('+fmt2(tx.comPts)+' pts × '+fmt2(tx.monto)+')':tx.comPct!=null?money(tx.comV)+' ('+fmt2(tx.comPct)+'% ≈ '+fmt2(tx.monto*tx.comPct/100)+' '+tx.moneda+')':'sin comisión en '+tx.moneda,color:'#e8eaed'});
+        if(!cp||g)preview.push({l:cp?(tx.comV?'Resultado (comisión del vendedor)':'Ganancia (comisión)'):tx.comV?'Ganancia (neta de comisión)':'Ganancia',v:money(g),color:g<0?'#ef6b5e':'#4cc38a'});
+      }
+      if(tx.tipo==='cheque'||tx.tipo==='cobranza'){const g=G(tx);preview.push({l:'Ganancia',v:money(g),color:g<0?'#ef6b5e':'#4cc38a'})}
+      if(tx.tipo==='pago'){const im=tx.imput||[];preview.push({l:'Imputa a préstamos',v:im.length?im.map(i=>money(i.monto)).join(' + '):'no, solo cuenta corriente',color:'#e8eaed'});if(im.length)preview.push({l:'Interés cobrado',v:money(G(tx)),color:'#4cc38a'})}
+      if(tx.tipo==='caja'){const rc=resCaja(tx);if(rc)preview.push({l:'Impacto en resultado',v:money(rc),color:rc<0?'#ef6b5e':'#4cc38a'})}
+      const e=eff(tx);preview.push({l:'Caja',v:Object.keys(e).filter(k=>e[k]).map(k=>(e[k]>0?'+':'')+money(e[k],k)).join('  ')||'sin movimiento',color:'#e8eaed'});
+      const c=ccEff(tx);if(c){const nv=(Dx.saldo[tx.clienteId]||0)+c;preview.push({l:'Saldo del cliente',v:nv>0.5?'te debe '+money(nv):nv<-0.5?'le debés '+money(-nv):'al día',color:nv>0.5?'#ef6b5e':'#4cc38a'})}
+      (built.warn||[]).forEach(w=>preview.push({l:'Atención',v:w,color:'#f2b544'}));
+    }else preview.push({l:F.tipo==='chequecobro'||F.tipo==='chequerech'?'Elegí un cheque para ver el cálculo':F.monto!==''&&built.err?built.err:'Completá el monto para ver el cálculo',v:'',color:'#9aa1aa'});
+    const fSaldo=Dx.saldo[F.clienteId]||0,isChqOp=F.tipo==='chequecobro'||F.tipo==='chequerech';
+    const f={showComPct:F.moneda==='USDT'&&!!F.vend,isComision:F.sub==='comision',isFx:isFx(F.tipo),isCheque:F.tipo==='cheque',isPrestamo:F.tipo==='prestamo',isCobranza:F.tipo==='cobranza',isPago:F.tipo==='pago',isPagoEnt:F.tipo==='pagoent',isChqOp,isCaja:F.tipo==='caja',showCliente:!NOCLI.includes(F.tipo),
+      showCC:F.tipo==='compra'&&F.moneda==='USD',defPrecio:fmt2(this.defPrecio(F,this.rateFor(F))),cotL:this.rateFor(F)!==S.rates[F.moneda]?'de esa operación':'del día',isEdit:!!F.editId,showTipos:!F.editId,titulo:F.editId?'Editar operación · '+TL[F.tipo].l:'Nueva operación',saveL:F.editId?'Guardar cambios':'Guardar',
+      cuentaL:F.tipo==='venta'?'No paga ahora: queda debiendo (cuenta corriente)':'No le pago ahora: le quedo debiendo (cuenta corriente)',
+      saldoHint:fSaldo>0?'Debe '+money(fSaldo):'0',saldoHintEnt:fSaldo<0?'Le debés '+money(-fSaldo):'0',
+      loanOpts:Dx.loans.filter(l=>l.rest>0.5&&l.tx.clienteId===F.clienteId).map(l=>({id:l.tx.id,l:'Préstamo · resta '+money(l.rest)+' · vence '+ddmm(l.tx.vence)})),
+      chqOpts:Dx.cartera.map(c=>({id:c.id,l:(cmap[c.clienteId]?.name||'—')+' · '+money(c.monto)+(c.vto?' · '+ddmm(vtoTs(c.vto)):'')})),
+      preview,err:S.modal&&(F.monto!==''||isChqOp)?built.err||'':'',saveBg:built.tx?'#f2b544':'#6b5a2e'};
+    const saveOp=()=>{
+      const b=this.build(S.form,Dx);if(!b.tx){this.flash(b.err);return}
+      const eid=S.form.editId,old=eid&&byId[eid];
+      if(old){
+        const ch=cambios(old,b.tx,Object.assign({},cmap,vmap));
+        if(!ch.length){this.setState({modal:false});this.flash('Sin cambios');return}
+        const anulada={ts:Date.now(),motivo:ch.join(' · '),reemplazadaPor:b.tx.id};
+        this.setState(s=>({txs:s.txs.map(x=>x.id===eid?Object.assign({},x,{anulada}):x).concat(b.tx),modal:false}));this.flash('Operación corregida');return;
+      }
+      this.setState(s=>({txs:s.txs.concat(b.tx),modal:false}));this.flash(TL[b.tx.tipo].l+' guardada · '+money(b.tx.monto,b.tx.moneda))};
+    const v=Object.fromEntries(NAV.map(n=>[n[0],S.view===n[0]]));
+    const clearAll=()=>this.setState({inicio:Object.fromEntries(ALL.map(m=>[m,'']).concat(CUR.map(m=>['c_'+m,'']))),modal:false,monedaSel:null});
+    const I=S.inicio,iniErr=!I?'':ALL.some(m=>num(I[m])<0)?'Los saldos no pueden ser negativos':CUR.some(m=>num(I['c_'+m])<0)?'El costo no puede ser negativo':'';
+    const inicio={abierto:!!I,err:iniErr,bg:iniErr?'#6b3a34':'#ef6b5e',cerrar:()=>this.setState({inicio:null}),
+      rows:I?ALL.map((m,i)=>({m,nombre:NOMBRE[m],sym:SYM[m],val:I[m],first:i===0,set:e=>{const v=e.target.value;this.setState(s=>({inicio:Object.assign({},s.inicio,{[m]:v})}))},
+        hasCosto:m!=='ARS',costo:I['c_'+m]??'',costoPh:m!=='ARS'?fmt2(S.rates[m].c):'',setCosto:e=>{const v=e.target.value;this.setState(s=>({inicio:Object.assign({},s.inicio,{['c_'+m]:v})}))}})):[],
+      confirmar:()=>{
+        if(iniErr)return;
+        this.setState({clients:[],txs:[],arqueos:[],cajaInicial:Object.fromEntries(ALL.map(m=>[m,num(I[m])])),costoInicial:Object.fromEntries(CUR.map(m=>[m,num(I['c_'+m])||S.rates[m].c])),rateLog:[{ts:Date.now(),txt:'Cotizaciones iniciales'}],selClient:'',arqIn:{},rateDraft:null,demo:false,inicio:null});
+        this.flash('Sistema vacío listo');
+      }};
+    return {
+      v,nav,title,clock,ticker:rateRows,ratesAgo:S.rateLog[0]?ago(S.rateLog[0].ts):'—',demo:!!S.demo,saveErr:!!S.saveErr,
+      openOp:()=>this.openOp(),goOps:go('operaciones'),goRates:go('cotizaciones'),goCuentas:go('cuentas'),
+      exportBackup:()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([dataJson(S)],{type:'application/json'}));a.download='norbix-respaldo-'+new Date().toISOString().slice(0,10)+'.json';a.click();this.flash('Respaldo descargado')},
+      importBackup:()=>{const i=document.createElement('input');i.type='file';i.accept='.json';i.onchange=()=>{const fl=i.files[0];if(!fl)return;fl.text().then(t=>{try{const j=JSON.parse(t);if(!j.txs||!j.clients||!j.rates)throw 0;this.setState(Object.assign(pick(sinMostrador(j)),{arqIn:{},rateDraft:null,modal:false}));this.flash('Respaldo cargado')}catch(e){this.flash('El archivo no es un respaldo válido')}})};i.click()},
+      clearAll,inicio,
+      resetData:()=>{if(!window.confirm('¿Borrar todo y volver a los datos de ejemplo?'))return;this.setState(Object.assign(seed(),{arqIn:{},rateDraft:null}));this.flash('Datos restablecidos')},
+      kpis:[{l:'GANANCIA HOY',v:money(ganHoy),color:ganHoy<0?'#ef6b5e':'#4cc38a',sub:'Mes: '+money(ganMes)},{l:'OPERACIONES HOY',v:String(hoy.length),color:'#e8eaed',sub:'Volumen cambio '+money(volHoy)},{l:'TE DEBEN',v:money(nosDeben),color:'#ef6b5e',sub:'Vencido '+money(vencido)},{l:'LE DEBÉS A CLIENTES',v:money(leDebemos),color:'#e8eaed',sub:'Cuenta corriente'}],
+      mov,cajaCards:ALL.map(m=>({m,go:()=>this.setState({monedaSel:m}),v:money(caja[m],m),sub:m==='ARS'?'efectivo':'≈ '+money(caja[m]*S.rates[m].c)})),totalEquiv:money(totalEquiv),
+      hoyRows:hoy.map(row),hoyEmpty:!hoy.length,opsHoyN:hoy.length,rateRows,loansActive:loans.filter(l=>l.abierto).slice(0,4),
+      filtros,q:S.q,setQ:e=>this.setState({q:e.target.value}),opRows:opList.slice(0,300).map(row),opCount:opList.length,opGan:money(opList.reduce((a,t)=>a+G(t),0)),exportCsv,
+      clientRows,hayArch:nArch>0,verArchL:(S.verArch?'Ocultar archivados':'Ver archivados')+' ('+nArch+')',toggleArch:()=>this.setState(s=>({verArch:!s.verArch})),newClient:S.newClient,setNewClient:e=>this.setState({newClient:e.target.value}),newClientKey:e=>{if(e.key==='Enter')addClient()},addClient,
+      cli:{name:sc.name,archL:arch?'ARCHIVADO':'',activo:!arch,archivado:arch,editable:!fijo,puedeBorrar:!fijo&&!hasOps,puedeArchivar:!fijo&&hasOps&&!arch,renombrar:renameCli,eliminar:delCli,archivar:archCli,reactivar:()=>{setCli(sel,{archivado:false});this.flash('Cliente reactivado')},ops:sel?cliOps[sel]||0:0,gan:money(cliGan[sel]||0),saldoL:sv>0.5?'TE DEBE':sv<-0.5?'LE DEBÉS':'SALDO',saldo:Math.abs(sv)>0.5?money(Math.abs(sv)):'Al día',color:sv>0.5?'#ef6b5e':sv<-0.5?'#4cc38a':'#9aa1aa',
+        nuevaOp:()=>this.openOp({clienteId:sel}),pagoL:sv<-0.5?'Pagarle':'Registrar pago',pago:()=>this.openOp(sv<-0.5?{tipo:'pagoent',clienteId:sel,monto:String(Math.round(-sv))}:{tipo:'pago',clienteId:sel,monto:sv>0?String(Math.round(sv)):''})},
+      cliRows:cliTx.map(row),cliEmpty:!cliTx.length,
+      ctaKpis:[{l:'TE DEBEN',v:money(nosDeben),color:'#ef6b5e'},{l:'PRÉSTAMOS VENCIDOS',v:money(vencido),color:vencido?'#ef6b5e':'#e8eaed'},{l:'LE DEBÉS A CLIENTES',v:money(leDebemos),color:'#e8eaed'}],
+      loanRows:loans,ctaRows,
+      arqRows,saveArqueo:saveArqueo(false),saveArqueoAdj:saveArqueo(true),arqHist,arqEmpty:!S.arqueos.length,
+      vend,vendRows,vendOpts:(S.vendedores||[]).map(v=>({id:v.id,name:v.name})),cartRows,cartEmpty:!cartera.length,cartera:money(cartera.reduce((a,c)=>a+c.monto,0)),
+      draftRows,ccDraft:S.ccDraft??String(S.ccDesc),setCcDraft:e=>this.setState({ccDraft:e.target.value}),saveRates,rateLog:S.rateLog.map(h=>({t:ddmm(h.ts)+' '+hhmm(h.ts),txt:h.txt})),
+      months,bars,barMax:money(mx),byTipo,volRows,topCli,
+      repKpis:[{l:'GANANCIA DEL MES',v:money(rGan),color:rGan<0?'#ef6b5e':'#4cc38a'},{l:'GASTOS Y DIF. DE CAJA',v:money(rRes),color:rRes<0?'#ef6b5e':'#e8eaed'},{l:'RESULTADO NETO',v:money(rGan+rRes),color:rGan+rRes<0?'#ef6b5e':'#4cc38a'},{l:'OPERACIONES',v:String(rTx.length),color:'#e8eaed'},{l:'PROMEDIO POR DÍA CON OPERACIONES',v:money(rGan/Math.max(1,perDay.filter(x=>x!==0).length)),color:'#e8eaed'}],
+      modalOpen:S.modal,closeModal:()=>this.setState({modal:false}),form:F,on,tipoBtns,clientOpts:S.clients.filter(c=>!c.archivado||c.id===F.clienteId),quickClientOpen:!!S.quickClient,quickClientL:S.quickClient?'Cancelar':'+ Nuevo cliente',toggleQuickClient:()=>this.setState(s=>({quickClient:!s.quickClient,newClient:''})),ccLabel:'Billete cara chica (−'+S.ccDesc+'%)',f,saveOp,toast:S.toast
+    };
+  }
+}
+
+</script>
+</body>
+</html>
