@@ -16,7 +16,6 @@ body{margin:0;background:#0f1114;color:#e8eaed;font-family:'IBM Plex Sans',sans-
 a{color:#f2b544}a:hover{color:#ffd27a}
 input,select,button,textarea{font:inherit;color:inherit}
 input::placeholder{color:#5f6670}
-input[type=number]::-webkit-inner-spin-button{opacity:.3}
 ::-webkit-scrollbar{width:8px;height:8px}::-webkit-scrollbar-thumb{background:#262b31;border-radius:4px}::-webkit-scrollbar-track{background:transparent}
 </style>
 </helmet>
@@ -322,7 +321,7 @@ input[type=number]::-webkit-inner-spin-button{opacity:.3}
           <div style="display:grid;grid-template-columns:70px minmax(0,1fr) 150px minmax(0,1fr);min-width:520px;gap:14px;align-items:center;padding:10px 16px;border-bottom:1px solid #1d2126;font:13px 'IBM Plex Mono',monospace">
             <span style="color:#f2b544;font-weight:600">{{ a.m }}</span>
             <span style="text-align:right">{{ a.sis }}</span>
-            <input type="number" value="{{ a.val }}" onChange="{{ a.set }}" placeholder="0" style="width:100%;padding:7px 9px;border:1px solid #262b31;border-radius:4px;background:#0f1114;outline:none;text-align:right;font-family:'IBM Plex Mono',monospace">
+            <input type="text" inputMode="decimal" value="{{ a.val }}" onChange="{{ a.set }}" placeholder="0" style="width:100%;padding:7px 9px;border:1px solid #262b31;border-radius:4px;background:#0f1114;outline:none;text-align:right;font-family:'IBM Plex Mono',monospace">
             <span style="text-align:right;color:{{ a.difColor }}">{{ a.dif }}</span>
           </div>
         </sc-for>
@@ -374,14 +373,14 @@ input[type=number]::-webkit-inner-spin-button{opacity:.3}
         <sc-for list="{{ draftRows }}" as="r" hint-placeholder-count="4">
           <div style="display:grid;grid-template-columns:80px minmax(0,1fr) minmax(0,1fr) 80px;gap:14px;align-items:center;padding:10px 16px;border-bottom:1px solid #1d2126;font:13px 'IBM Plex Mono',monospace">
             <span style="color:#f2b544;font-weight:600">{{ r.m }}</span>
-            <input type="number" value="{{ r.c }}" onChange="{{ r.setC }}" style="width:100%;padding:8px 10px;border:1px solid #262b31;border-radius:4px;background:#0f1114;outline:none;font-family:'IBM Plex Mono',monospace">
-            <input type="number" value="{{ r.v }}" onChange="{{ r.setV }}" style="width:100%;padding:8px 10px;border:1px solid #262b31;border-radius:4px;background:#0f1114;outline:none;font-family:'IBM Plex Mono',monospace">
+            <input type="text" inputMode="decimal" value="{{ r.c }}" onChange="{{ r.setC }}" style="width:100%;padding:8px 10px;border:1px solid #262b31;border-radius:4px;background:#0f1114;outline:none;font-family:'IBM Plex Mono',monospace">
+            <input type="text" inputMode="decimal" value="{{ r.v }}" onChange="{{ r.setV }}" style="width:100%;padding:8px 10px;border:1px solid #262b31;border-radius:4px;background:#0f1114;outline:none;font-family:'IBM Plex Mono',monospace">
             <span style="text-align:right;color:#9aa1aa">{{ r.spread }}</span>
           </div>
         </sc-for>
         <div style="display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid #1d2126">
           <span style="flex:1;color:#9aa1aa">Descuento billete cara chica (compra USD)</span>
-          <input type="number" value="{{ ccDraft }}" onChange="{{ setCcDraft }}" style="width:80px;padding:8px 10px;border:1px solid #262b31;border-radius:4px;background:#0f1114;outline:none;text-align:right;font-family:'IBM Plex Mono',monospace">
+          <input type="text" inputMode="decimal" value="{{ ccDraft }}" onChange="{{ setCcDraft }}" style="width:80px;padding:8px 10px;border:1px solid #262b31;border-radius:4px;background:#0f1114;outline:none;text-align:right;font-family:'IBM Plex Mono',monospace">
           <span style="color:#9aa1aa">%</span>
         </div>
         <div style="display:flex;justify-content:flex-end;padding:12px 16px">
@@ -513,12 +512,12 @@ input[type=number]::-webkit-inner-spin-button{opacity:.3}
           </label>
           <label style="display:flex;flex-direction:column;gap:6px">
             <span style="font:500 10px 'IBM Plex Mono',monospace;letter-spacing:.08em;color:#9aa1aa">MONTO ({{ form.moneda }})</span>
-            <input type="number" value="{{ form.monto }}" onChange="{{ on.monto }}" placeholder="0" autoFocus="{{ true }}" style="padding:9px 10px;border:1px solid #262b31;border-radius:4px;background:#0f1114;outline:none;font:15px 'IBM Plex Mono',monospace">
+            <input type="text" inputMode="decimal" value="{{ form.monto }}" onChange="{{ on.monto }}" placeholder="0" autoFocus="{{ true }}" style="padding:9px 10px;border:1px solid #262b31;border-radius:4px;background:#0f1114;outline:none;font:15px 'IBM Plex Mono',monospace">
           </label>
         </div>
         <label style="display:flex;flex-direction:column;gap:6px">
           <span style="font:500 10px 'IBM Plex Mono',monospace;letter-spacing:.08em;color:#9aa1aa">PRECIO POR UNIDAD (ARS)</span>
-          <input type="number" value="{{ form.precio }}" onChange="{{ on.precio }}" placeholder="{{ f.defPrecio }}" style="padding:9px 10px;border:1px solid #262b31;border-radius:4px;background:#0f1114;outline:none;font:14px 'IBM Plex Mono',monospace">
+          <input type="text" inputMode="decimal" value="{{ form.precio }}" onChange="{{ on.precio }}" placeholder="{{ f.defPrecio }}" style="padding:9px 10px;border:1px solid #262b31;border-radius:4px;background:#0f1114;outline:none;font:14px 'IBM Plex Mono',monospace">
         </label>
         <span style="margin-top:-8px;font-size:11.5px;color:#5f6670">Vacío = cotización {{ f.cotL }} ({{ f.defPrecio }})</span>
         <div style="display:grid;grid-template-columns:minmax(0,1fr) 110px;gap:10px">
@@ -532,7 +531,7 @@ input[type=number]::-webkit-inner-spin-button{opacity:.3}
           <sc-if value="{{ f.showComPct }}" hint-placeholder-val="{{ false }}">
             <label style="display:flex;flex-direction:column;gap:6px">
               <span style="font:500 10px 'IBM Plex Mono',monospace;letter-spacing:.08em;color:#9aa1aa">COMISIÓN %</span>
-              <input type="number" min="0" value="{{ form.comPct }}" onChange="{{ on.comPct }}" placeholder="3" style="padding:9px 10px;border:1px solid #262b31;border-radius:4px;background:#0f1114;outline:none;font:14px 'IBM Plex Mono',monospace">
+              <input type="text" inputMode="decimal" min="0" value="{{ form.comPct }}" onChange="{{ on.comPct }}" placeholder="3" style="padding:9px 10px;border:1px solid #262b31;border-radius:4px;background:#0f1114;outline:none;font:14px 'IBM Plex Mono',monospace">
             </label>
           </sc-if>
         </div>
@@ -545,12 +544,12 @@ input[type=number]::-webkit-inner-spin-button{opacity:.3}
       <sc-if value="{{ f.isCheque }}" hint-placeholder-val="{{ false }}">
         <label style="display:flex;flex-direction:column;gap:6px">
           <span style="font:500 10px 'IBM Plex Mono',monospace;letter-spacing:.08em;color:#9aa1aa">VALOR DEL CHEQUE (ARS)</span>
-          <input type="number" value="{{ form.monto }}" onChange="{{ on.monto }}" placeholder="0" style="padding:9px 10px;border:1px solid #262b31;border-radius:4px;background:#0f1114;outline:none;font:15px 'IBM Plex Mono',monospace">
+          <input type="text" inputMode="decimal" value="{{ form.monto }}" onChange="{{ on.monto }}" placeholder="0" style="padding:9px 10px;border:1px solid #262b31;border-radius:4px;background:#0f1114;outline:none;font:15px 'IBM Plex Mono',monospace">
         </label>
         <div style="display:grid;grid-template-columns:110px minmax(0,1fr);gap:10px">
           <label style="display:flex;flex-direction:column;gap:6px">
             <span style="font:500 10px 'IBM Plex Mono',monospace;letter-spacing:.08em;color:#9aa1aa">DESCUENTO % MENSUAL</span>
-            <input type="number" min="0" value="{{ form.tasa }}" onChange="{{ on.tasa }}" placeholder="%" style="padding:9px 10px;border:1px solid #262b31;border-radius:4px;background:#0f1114;outline:none;font:14px 'IBM Plex Mono',monospace">
+            <input type="text" inputMode="decimal" min="0" value="{{ form.tasa }}" onChange="{{ on.tasa }}" placeholder="%" style="padding:9px 10px;border:1px solid #262b31;border-radius:4px;background:#0f1114;outline:none;font:14px 'IBM Plex Mono',monospace">
           </label>
           <label style="display:flex;flex-direction:column;gap:6px">
             <span style="font:500 10px 'IBM Plex Mono',monospace;letter-spacing:.08em;color:#9aa1aa">VENCIMIENTO</span>
@@ -563,16 +562,16 @@ input[type=number]::-webkit-inner-spin-button{opacity:.3}
       <sc-if value="{{ f.isPrestamo }}" hint-placeholder-val="{{ false }}">
         <label style="display:flex;flex-direction:column;gap:6px">
           <span style="font:500 10px 'IBM Plex Mono',monospace;letter-spacing:.08em;color:#9aa1aa">CAPITAL PRESTADO (ARS)</span>
-          <input type="number" value="{{ form.monto }}" onChange="{{ on.monto }}" placeholder="0" style="padding:9px 10px;border:1px solid #262b31;border-radius:4px;background:#0f1114;outline:none;font:15px 'IBM Plex Mono',monospace">
+          <input type="text" inputMode="decimal" value="{{ form.monto }}" onChange="{{ on.monto }}" placeholder="0" style="padding:9px 10px;border:1px solid #262b31;border-radius:4px;background:#0f1114;outline:none;font:15px 'IBM Plex Mono',monospace">
         </label>
         <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">
           <label style="display:flex;flex-direction:column;gap:6px">
             <span style="font:500 10px 'IBM Plex Mono',monospace;letter-spacing:.08em;color:#9aa1aa">INTERÉS MENSUAL %</span>
-            <input type="number" min="0" value="{{ form.tasa }}" onChange="{{ on.tasa }}" placeholder="%" style="padding:9px 10px;border:1px solid #262b31;border-radius:4px;background:#0f1114;outline:none;font:14px 'IBM Plex Mono',monospace">
+            <input type="text" inputMode="decimal" min="0" value="{{ form.tasa }}" onChange="{{ on.tasa }}" placeholder="%" style="padding:9px 10px;border:1px solid #262b31;border-radius:4px;background:#0f1114;outline:none;font:14px 'IBM Plex Mono',monospace">
           </label>
           <label style="display:flex;flex-direction:column;gap:6px">
             <span style="font:500 10px 'IBM Plex Mono',monospace;letter-spacing:.08em;color:#9aa1aa">PLAZO (MESES)</span>
-            <input type="number" value="{{ form.meses }}" onChange="{{ on.meses }}" style="padding:9px 10px;border:1px solid #262b31;border-radius:4px;background:#0f1114;outline:none;font:14px 'IBM Plex Mono',monospace">
+            <input type="text" inputMode="decimal" value="{{ form.meses }}" onChange="{{ on.meses }}" style="padding:9px 10px;border:1px solid #262b31;border-radius:4px;background:#0f1114;outline:none;font:14px 'IBM Plex Mono',monospace">
           </label>
         </div>
       </sc-if>
@@ -581,11 +580,11 @@ input[type=number]::-webkit-inner-spin-button{opacity:.3}
         <div style="display:grid;grid-template-columns:minmax(0,1fr) 110px;gap:10px">
           <label style="display:flex;flex-direction:column;gap:6px">
             <span style="font:500 10px 'IBM Plex Mono',monospace;letter-spacing:.08em;color:#9aa1aa">MONTO COBRADO (ARS)</span>
-            <input type="number" value="{{ form.monto }}" onChange="{{ on.monto }}" placeholder="0" style="padding:9px 10px;border:1px solid #262b31;border-radius:4px;background:#0f1114;outline:none;font:15px 'IBM Plex Mono',monospace">
+            <input type="text" inputMode="decimal" value="{{ form.monto }}" onChange="{{ on.monto }}" placeholder="0" style="padding:9px 10px;border:1px solid #262b31;border-radius:4px;background:#0f1114;outline:none;font:15px 'IBM Plex Mono',monospace">
           </label>
           <label style="display:flex;flex-direction:column;gap:6px">
             <span style="font:500 10px 'IBM Plex Mono',monospace;letter-spacing:.08em;color:#9aa1aa">COMISIÓN %</span>
-            <input type="number" value="{{ form.com }}" onChange="{{ on.com }}" placeholder="0" style="padding:9px 10px;border:1px solid #262b31;border-radius:4px;background:#0f1114;outline:none;font:14px 'IBM Plex Mono',monospace">
+            <input type="text" inputMode="decimal" value="{{ form.com }}" onChange="{{ on.com }}" placeholder="0" style="padding:9px 10px;border:1px solid #262b31;border-radius:4px;background:#0f1114;outline:none;font:14px 'IBM Plex Mono',monospace">
           </label>
         </div>
       </sc-if>
@@ -593,7 +592,7 @@ input[type=number]::-webkit-inner-spin-button{opacity:.3}
       <sc-if value="{{ f.isPago }}" hint-placeholder-val="{{ false }}">
         <label style="display:flex;flex-direction:column;gap:6px">
           <span style="font:500 10px 'IBM Plex Mono',monospace;letter-spacing:.08em;color:#9aa1aa">MONTO RECIBIDO (ARS)</span>
-          <input type="number" value="{{ form.monto }}" onChange="{{ on.monto }}" placeholder="{{ f.saldoHint }}" style="padding:9px 10px;border:1px solid #262b31;border-radius:4px;background:#0f1114;outline:none;font:15px 'IBM Plex Mono',monospace">
+          <input type="text" inputMode="decimal" value="{{ form.monto }}" onChange="{{ on.monto }}" placeholder="{{ f.saldoHint }}" style="padding:9px 10px;border:1px solid #262b31;border-radius:4px;background:#0f1114;outline:none;font:15px 'IBM Plex Mono',monospace">
         </label>
         <label style="display:flex;flex-direction:column;gap:6px">
           <span style="font:500 10px 'IBM Plex Mono',monospace;letter-spacing:.08em;color:#9aa1aa">IMPUTAR A</span>
@@ -608,7 +607,7 @@ input[type=number]::-webkit-inner-spin-button{opacity:.3}
       <sc-if value="{{ f.isPagoEnt }}" hint-placeholder-val="{{ false }}">
         <label style="display:flex;flex-direction:column;gap:6px">
           <span style="font:500 10px 'IBM Plex Mono',monospace;letter-spacing:.08em;color:#9aa1aa">MONTO QUE LE PAGÁS (ARS)</span>
-          <input type="number" value="{{ form.monto }}" onChange="{{ on.monto }}" placeholder="{{ f.saldoHintEnt }}" style="padding:9px 10px;border:1px solid #262b31;border-radius:4px;background:#0f1114;outline:none;font:15px 'IBM Plex Mono',monospace">
+          <input type="text" inputMode="decimal" value="{{ form.monto }}" onChange="{{ on.monto }}" placeholder="{{ f.saldoHintEnt }}" style="padding:9px 10px;border:1px solid #262b31;border-radius:4px;background:#0f1114;outline:none;font:15px 'IBM Plex Mono',monospace">
         </label>
       </sc-if>
 
@@ -647,7 +646,7 @@ input[type=number]::-webkit-inner-spin-button{opacity:.3}
           </label>
           <label style="display:flex;flex-direction:column;gap:6px">
             <span style="font:500 10px 'IBM Plex Mono',monospace;letter-spacing:.08em;color:#9aa1aa">MONTO ({{ form.moneda }})</span>
-            <input type="number" value="{{ form.monto }}" onChange="{{ on.monto }}" placeholder="0" style="padding:9px 10px;border:1px solid #262b31;border-radius:4px;background:#0f1114;outline:none;font:15px 'IBM Plex Mono',monospace">
+            <input type="text" inputMode="decimal" value="{{ form.monto }}" onChange="{{ on.monto }}" placeholder="0" style="padding:9px 10px;border:1px solid #262b31;border-radius:4px;background:#0f1114;outline:none;font:15px 'IBM Plex Mono',monospace">
           </label>
         </div>
       </sc-if>
@@ -763,9 +762,9 @@ input[type=number]::-webkit-inner-spin-button{opacity:.3}
           <div style="display:grid;grid-template-columns:52px minmax(0,1fr) minmax(0,1.3fr) minmax(0,1fr);gap:10px;align-items:center">
             <span style="font:600 13px 'IBM Plex Mono',monospace;color:#f2b544">{{ r.m }}</span>
             <span style="color:#9aa1aa;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ r.nombre }}</span>
-            <input type="number" min="0" value="{{ r.val }}" onChange="{{ r.set }}" placeholder="0" autoFocus="{{ r.first }}" aria-label="Saldo" style="width:100%;padding:9px 10px;border:1px solid #262b31;border-radius:4px;background:#0f1114;outline:none;text-align:right;font:14px 'IBM Plex Mono',monospace">
+            <input type="text" inputMode="decimal" min="0" value="{{ r.val }}" onChange="{{ r.set }}" placeholder="0" autoFocus="{{ r.first }}" aria-label="Saldo" style="width:100%;padding:9px 10px;border:1px solid #262b31;border-radius:4px;background:#0f1114;outline:none;text-align:right;font:14px 'IBM Plex Mono',monospace">
             <sc-if value="{{ r.hasCosto }}" hint-placeholder-val="{{ true }}">
-              <input type="number" min="0" value="{{ r.costo }}" onChange="{{ r.setCosto }}" placeholder="{{ r.costoPh }}" aria-label="Costo en pesos" style="width:100%;padding:9px 10px;border:1px solid #262b31;border-radius:4px;background:#0f1114;outline:none;text-align:right;font:14px 'IBM Plex Mono',monospace">
+              <input type="text" inputMode="decimal" min="0" value="{{ r.costo }}" onChange="{{ r.setCosto }}" placeholder="{{ r.costoPh }}" aria-label="Costo en pesos" style="width:100%;padding:9px 10px;border:1px solid #262b31;border-radius:4px;background:#0f1114;outline:none;text-align:right;font:14px 'IBM Plex Mono',monospace">
             </sc-if>
           </div>
         </sc-for>
@@ -818,7 +817,15 @@ const ago=ts=>{const m=Math.round((Date.now()-ts)/6e4);return m<1?'recién':m<60
 const mkey=ts=>{const d=new Date(ts);return d.getFullYear()+'-'+p2(d.getMonth()+1)};
 const NOMBRE={ARS:'Pesos',USD:'Dólares',USDT:'Tether',EUR:'Euros',BRL:'Reales'};
 const MES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
-const num=v=>{const n=parseFloat(v);return isFinite(n)?n:0};
+// formato argentino: 1.780,85. Sin coma, "1.500" es mil quinientos, pero "1385.5" sigue siendo decimal
+const num=v=>{
+  let s=String(v??'').replace(/\s/g,'');
+  if(s.includes(','))s=s.replace(/\./g,'').replace(',','.');
+  else if(/^-?\d{1,3}(\.\d{3})+$/.test(s))s=s.replace(/\./g,'');
+  const n=parseFloat(s);return isFinite(n)?n:0;
+};
+// número guardado → texto para un campo (decimal con coma)
+const aStr=n=>String(n).replace('.',',');
 const clean=s=>String(s||'').replace(/[;\n\r]/g,',');
 
 function isFx(t){return t==='compra'||t==='venta'}
@@ -973,7 +980,7 @@ function load(){
 }
 const blankForm=(o={})=>Object.assign({tipo:'compra',moneda:'USD',monto:'',precio:'',cc:false,com:'',cuenta:false,clienteId:'',tasa:'',meses:'1',vto:'',loanId:'',chequeId:'',sub:'gasto',vend:'',comPct:'',nota:'',editId:''},o);
 
-const txToForm=tx=>{const im=imputs(tx);return {editId:tx.id,tipo:tx.tipo,clienteId:tx.clienteId,moneda:tx.moneda,monto:String(tx.monto),precio:isFx(tx.tipo)?String(tx.precio):'',cc:!!tx.cc,com:tx.com?String(tx.com):'',cuenta:!!tx.cuenta,tasa:tx.tasa!=null?String(tx.tasa):'',meses:String(tx.meses||1),vto:tx.vto||'',loanId:tx.tipo==='pago'?(im.length===1?im[0].loanId:im.length?'':'cc'):'',chequeId:tx.chequeId||'',sub:tx.sub||'gasto',vend:tx.vend||'',comPct:tx.comPct!=null?String(tx.comPct):'',nota:tx.nota||''}};
+const txToForm=tx=>{const im=imputs(tx);return {editId:tx.id,tipo:tx.tipo,clienteId:tx.clienteId,moneda:tx.moneda,monto:aStr(tx.monto),precio:isFx(tx.tipo)?aStr(tx.precio):'',cc:!!tx.cc,com:tx.com?aStr(tx.com):'',cuenta:!!tx.cuenta,tasa:tx.tasa!=null?aStr(tx.tasa):'',meses:aStr(tx.meses||1),vto:tx.vto||'',loanId:tx.tipo==='pago'?(im.length===1?im[0].loanId:im.length?'':'cc'):'',chequeId:tx.chequeId||'',sub:tx.sub||'gasto',vend:tx.vend||'',comPct:tx.comPct!=null?aStr(tx.comPct):'',nota:tx.nota||''}};
 const CAMPOS=[['clienteId','cliente'],['moneda','moneda'],['monto','monto'],['precio','precio'],['com','comisión'],['tasa','tasa'],['meses','meses'],['vto','vencimiento'],['sub','concepto'],['vend','vendedor'],['comPct','comisión vendedor %'],['cuenta','cuenta corriente'],['cc','cara chica'],['nota','nota']];
 // qué cambió entre la versión anterior y la corregida; queda como motivo en el historial
 function cambios(a,b,cmap){
@@ -1211,8 +1218,8 @@ class Component extends DCLogic {
     }):[];
     const mov={abierto:!!mSel,m:mSel||'',ini:money(iniM,mSel||'ARS'),ing:'+'+money(ingM,mSel||'ARS'),egr:money(egrM,mSel||'ARS'),saldo:money(sM,mSel||'ARS'),rows:movRows,vacio:!movRows.length,cerrar:()=>this.setState({monedaSel:null})};
     // cotizaciones
-    const dr=S.rateDraft||Object.fromEntries(CUR.map(m=>[m,{c:String(S.rates[m].c),v:String(S.rates[m].v)}]));
-    const setDr=(m,k)=>e=>{const v=e.target.value;this.setState(s=>{const cur=s.rateDraft||Object.fromEntries(CUR.map(x=>[x,{c:String(s.rates[x].c),v:String(s.rates[x].v)}]));return {rateDraft:Object.assign({},cur,{[m]:Object.assign({},cur[m],{[k]:v})})}})};
+    const dr=S.rateDraft||Object.fromEntries(CUR.map(m=>[m,{c:aStr(S.rates[m].c),v:aStr(S.rates[m].v)}]));
+    const setDr=(m,k)=>e=>{const v=e.target.value;this.setState(s=>{const cur=s.rateDraft||Object.fromEntries(CUR.map(x=>[x,{c:aStr(s.rates[x].c),v:aStr(s.rates[x].v)}]));return {rateDraft:Object.assign({},cur,{[m]:Object.assign({},cur[m],{[k]:v})})}})};
     const draftRows=CUR.map(m=>({m,c:dr[m].c,v:dr[m].v,setC:setDr(m,'c'),setV:setDr(m,'v'),spread:fmt2(num(dr[m].v)-num(dr[m].c))}));
     const saveRates=()=>{
       const rates=Object.fromEntries(CUR.map(m=>[m,{c:num(dr[m].c),v:num(dr[m].v)}]));
@@ -1317,7 +1324,7 @@ class Component extends DCLogic {
       loanRows:loans,ctaRows,
       arqRows,saveArqueo:saveArqueo(false),saveArqueoAdj:saveArqueo(true),arqHist,arqEmpty:!S.arqueos.length,
       vend,vendRows,vendOpts:(S.vendedores||[]).map(v=>({id:v.id,name:v.name})),cartRows,cartEmpty:!cartera.length,cartera:money(cartera.reduce((a,c)=>a+c.monto,0)),
-      draftRows,ccDraft:S.ccDraft??String(S.ccDesc),setCcDraft:e=>this.setState({ccDraft:e.target.value}),saveRates,rateLog:S.rateLog.map(h=>({t:ddmm(h.ts)+' '+hhmm(h.ts),txt:h.txt})),
+      draftRows,ccDraft:S.ccDraft??aStr(S.ccDesc),setCcDraft:e=>this.setState({ccDraft:e.target.value}),saveRates,rateLog:S.rateLog.map(h=>({t:ddmm(h.ts)+' '+hhmm(h.ts),txt:h.txt})),
       months,bars,barMax:money(mx),byTipo,volRows,topCli,
       repKpis:[{l:'GANANCIA DEL MES',v:money(rGan),color:rGan<0?'#ef6b5e':'#4cc38a'},{l:'GASTOS Y DIF. DE CAJA',v:money(rRes),color:rRes<0?'#ef6b5e':'#e8eaed'},{l:'RESULTADO NETO',v:money(rGan+rRes),color:rGan+rRes<0?'#ef6b5e':'#4cc38a'},{l:'OPERACIONES',v:String(rTx.length),color:'#e8eaed'},{l:'PROMEDIO POR DÍA CON OPERACIONES',v:money(rGan/Math.max(1,perDay.filter(x=>x!==0).length)),color:'#e8eaed'}],
       modalOpen:S.modal,closeModal:()=>this.setState({modal:false}),form:F,on,tipoBtns,clientOpts:S.clients.filter(c=>!c.archivado||c.id===F.clienteId),quickClientOpen:!!S.quickClient,quickClientL:S.quickClient?'Cancelar':'+ Nuevo cliente',toggleQuickClient:()=>this.setState(s=>({quickClient:!s.quickClient,newClient:''})),ccLabel:'Billete cara chica (−'+S.ccDesc+'%)',f,saveOp,toast:S.toast
