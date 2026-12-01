@@ -91,7 +91,7 @@ input::placeholder{color:#5f6670}
           <span style="font:12px 'IBM Plex Mono',monospace;color:#9aa1aa;white-space:nowrap">Total equivalente <span style="color:#e8eaed">{{ totalEquiv }}</span></span>
         </div>
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px">
-          <sc-for list="{{ cajaCards }}" as="c" hint-placeholder-count="5">
+          <sc-for list="{{ cajaCards }}" as="c" hint-placeholder-count="6">
             <button onClick="{{ c.go }}" title="Ver movimientos" style="display:flex;flex-direction:column;gap:4px;padding:14px 16px;background:#15181c;border:1px solid #262b31;border-radius:6px;cursor:pointer;text-align:left" style-hover="border-color:#f2b544">
               <span style="font:600 12px 'IBM Plex Mono',monospace;color:#f2b544">{{ c.m }}</span>
               <span style="font:500 17px 'IBM Plex Mono',monospace;white-space:nowrap">{{ c.v }}</span>
@@ -201,7 +201,7 @@ input::placeholder{color:#5f6670}
   </sc-if>
 
   <sc-if value="{{ v.clientes }}" hint-placeholder-val="{{ false }}">
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:20px;max-width:1280px;align-items:start">
+    <div style="max-width:720px">
       <section style="background:#15181c;border:1px solid #262b31;border-radius:6px;overflow:hidden">
         <div style="display:flex;flex-direction:column;gap:8px;padding:12px;border-bottom:1px solid #262b31;background:#1a1e23">
           <span style="font:500 10px 'IBM Plex Mono',monospace;letter-spacing:.08em;color:#9aa1aa">NUEVO CLIENTE</span>
@@ -210,64 +210,64 @@ input::placeholder{color:#5f6670}
             <button onClick="{{ addClient }}" style="flex:none;white-space:nowrap;padding:8px 12px;border:0;border-radius:4px;background:#f2b544;color:#17130a;font-weight:600;cursor:pointer;font-size:12px">+ Agregar</button>
           </div>
         </div>
+        <div style="padding:10px 12px;border-bottom:1px solid #262b31">
+          <input value="{{ cliQ }}" onChange="{{ setCliQ }}" onKeyDown="{{ cliQKey }}" placeholder="Buscar cliente…" style="width:100%;box-sizing:border-box;padding:8px 9px;border:1px solid #3a4048;border-radius:4px;background:#0f1114;outline:none">
+        </div>
+        <sc-if value="{{ cliSinRes }}" hint-placeholder-val="{{ false }}">
+          <div style="padding:16px 14px;color:#9aa1aa;font-size:12.5px">Ningún cliente coincide con “{{ cliQ }}”.</div>
+        </sc-if>
         <sc-for list="{{ clientRows }}" as="c" hint-placeholder-count="7">
           <button onClick="{{ c.go }}" style="display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;padding:11px 14px;border:0;border-bottom:1px solid #1d2126;background:{{ c.bg }};cursor:pointer;text-align:left">
             <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ c.name }}</span>
             <span style="flex:none;font:12px 'IBM Plex Mono',monospace;color:{{ c.color }}">{{ c.saldo }}</span>
           </button>
         </sc-for>
-        <sc-if value="{{ hayArch }}" hint-placeholder-val="{{ false }}">
+        <sc-if value="{{ verToggleArch }}" hint-placeholder-val="{{ false }}">
           <button onClick="{{ toggleArch }}" style="width:100%;padding:10px 14px;border:0;background:none;color:#9aa1aa;cursor:pointer;text-align:left;font-size:12px" style-hover="color:#e8eaed">{{ verArchL }}</button>
         </sc-if>
       </section>
-      <section style="display:flex;flex-direction:column;gap:16px">
-        <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:16px;padding:18px 20px;background:#15181c;border:1px solid #262b31;border-radius:6px">
-          <div style="display:flex;flex-direction:column;gap:6px">
-            <span style="font-size:20px;font-weight:600">{{ cli.name }} <span style="font:500 10px 'IBM Plex Mono',monospace;letter-spacing:.08em;color:#f2b544">{{ cli.archL }}</span></span>
-            <span style="font:12px 'IBM Plex Mono',monospace;color:#9aa1aa">{{ cli.ops }} operaciones · ganancia generada {{ cli.gan }}</span>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ v.plazos }}" hint-placeholder-val="{{ false }}">
+    <div style="display:flex;flex-direction:column;gap:20px;max-width:1280px">
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:1px;background:#15181c;border:1px solid #262b31;border-radius:6px;overflow:hidden">
+        <sc-for list="{{ pfKpis }}" as="k" hint-placeholder-count="3">
+          <div style="display:flex;flex-direction:column;gap:6px;padding:16px 18px;background:#15181c;box-shadow:1px 0 0 #262b31,0 1px 0 #262b31">
+            <span style="font:500 11px 'IBM Plex Mono',monospace;letter-spacing:.08em;color:#9aa1aa">{{ k.l }}</span>
+            <span style="font:500 22px 'IBM Plex Mono',monospace;white-space:nowrap;color:{{ k.color }}">{{ k.v }}</span>
           </div>
-          <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px">
-            <span style="font:500 11px 'IBM Plex Mono',monospace;letter-spacing:.08em;color:#9aa1aa">{{ cli.saldoL }}</span>
-            <span style="font:500 24px 'IBM Plex Mono',monospace;color:{{ cli.color }}">{{ cli.saldo }}</span>
+        </sc-for>
+      </div>
+      <section style="background:#15181c;border:1px solid #262b31;border-radius:6px;overflow:auto">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 16px;border-bottom:1px solid #262b31">
+          <span style="font:500 11px 'IBM Plex Mono',monospace;letter-spacing:.08em;color:#9aa1aa">PLAZOS FIJOS</span>
+          <button onClick="{{ nuevoPf }}" style="padding:6px 12px;border:0;border-radius:4px;background:#f2b544;color:#17130a;font-weight:600;cursor:pointer;font-size:12px">+ Nuevo plazo fijo</button>
+        </div>
+        <div style="display:grid;grid-template-columns:minmax(140px,1fr) 120px 130px 120px 130px 150px 170px;min-width:1060px;gap:12px;padding:9px 16px;font:500 10px 'IBM Plex Mono',monospace;letter-spacing:.08em;color:#5f6670;border-bottom:1px solid #262b31">
+          <span>DÓNDE</span><span style="text-align:right">CAPITAL</span><span style="text-align:right">TASA</span><span style="text-align:right">INTERÉS</span><span style="text-align:right">A COBRAR</span><span>ESTADO</span><span></span>
+        </div>
+        <sc-for list="{{ pfRows }}" as="p" hint-placeholder-count="3">
+          <div style="display:grid;grid-template-columns:minmax(140px,1fr) 120px 130px 120px 130px 150px 170px;min-width:1060px;gap:12px;align-items:center;padding:10px 16px;border-bottom:1px solid #1d2126;font:12.5px 'IBM Plex Mono',monospace;opacity:{{ p.op }}">
+            <span style="display:flex;flex-direction:column;gap:2px;min-width:0"><span style="font-family:'IBM Plex Sans',sans-serif;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ p.donde }}</span><span style="font-size:11px;color:#5f6670">desde {{ p.desde }}</span></span>
+            <span style="text-align:right">{{ p.capital }}</span>
+            <span style="text-align:right;color:#9aa1aa">{{ p.tasa }}</span>
+            <span style="text-align:right;color:#4cc38a">{{ p.gan }}</span>
+            <span style="text-align:right">{{ p.total }}</span>
+            <span style="color:{{ p.estadoColor }}">{{ p.estado }}</span>
+            <sc-if value="{{ p.abierto }}" hint-placeholder-val="{{ true }}">
+              <span style="display:flex;justify-content:flex-end;gap:6px">
+                <button onClick="{{ p.acreditar }}" style="padding:5px 9px;border:1px solid #262b31;border-radius:4px;background:none;cursor:pointer;font:11px 'IBM Plex Sans',sans-serif" style-hover="border-color:#9aa1aa">Acreditado</button>
+                <button onClick="{{ p.renovar }}" style="padding:5px 9px;border:1px solid #262b31;border-radius:4px;background:none;cursor:pointer;font:11px 'IBM Plex Sans',sans-serif" style-hover="border-color:#9aa1aa">Renovar</button>
+              </span>
+            </sc-if>
           </div>
-        </div>
-        <div style="display:flex;flex-wrap:wrap;gap:8px">
-          <sc-if value="{{ cli.activo }}" hint-placeholder-val="{{ true }}">
-            <button onClick="{{ cli.nuevaOp }}" style="padding:8px 14px;border:1px solid #262b31;border-radius:4px;background:#15181c;cursor:pointer" style-hover="border-color:#9aa1aa">Nueva operación</button>
-            <button onClick="{{ cli.pago }}" style="padding:8px 14px;border:1px solid #262b31;border-radius:4px;background:#15181c;cursor:pointer" style-hover="border-color:#9aa1aa">{{ cli.pagoL }}</button>
-          </sc-if>
-          <div style="flex:1"></div>
-          <sc-if value="{{ cli.editable }}" hint-placeholder-val="{{ true }}">
-            <button onClick="{{ cli.renombrar }}" style="padding:8px 14px;border:1px solid #262b31;border-radius:4px;background:#15181c;cursor:pointer;color:#9aa1aa" style-hover="border-color:#9aa1aa">Editar nombre</button>
-          </sc-if>
-          <sc-if value="{{ cli.puedeArchivar }}" hint-placeholder-val="{{ false }}">
-            <button onClick="{{ cli.archivar }}" style="padding:8px 14px;border:1px solid #262b31;border-radius:4px;background:#15181c;cursor:pointer;color:#9aa1aa" style-hover="border-color:#9aa1aa">Archivar</button>
-          </sc-if>
-          <sc-if value="{{ cli.archivado }}" hint-placeholder-val="{{ false }}">
-            <button onClick="{{ cli.reactivar }}" style="padding:8px 14px;border:1px solid #262b31;border-radius:4px;background:#15181c;cursor:pointer" style-hover="border-color:#9aa1aa">Reactivar</button>
-          </sc-if>
-          <sc-if value="{{ cli.puedeBorrar }}" hint-placeholder-val="{{ false }}">
-            <button onClick="{{ cli.eliminar }}" style="padding:8px 14px;border:1px solid #262b31;border-radius:4px;background:#15181c;cursor:pointer;color:#ef6b5e" style-hover="border-color:#ef6b5e">Eliminar</button>
-          </sc-if>
-        </div>
-        <div style="background:#15181c;border:1px solid #262b31;border-radius:6px;overflow-x:auto">
-          <div style="display:grid;grid-template-columns:96px 84px minmax(120px,1fr) 130px 130px;min-width:640px;gap:12px;padding:9px 16px;font:500 10px 'IBM Plex Mono',monospace;letter-spacing:.08em;color:#5f6670;border-bottom:1px solid #262b31">
-            <span>FECHA</span><span>TIPO</span><span>DETALLE</span><span style="text-align:right">TOTAL ARS</span><span style="text-align:right">CTA. CTE.</span>
-          </div>
-          <sc-for list="{{ cliRows }}" as="r" hint-placeholder-count="6">
-            <div title="{{ r.tip }}" style="display:grid;grid-template-columns:96px 84px minmax(120px,1fr) 130px 130px;min-width:640px;gap:12px;padding:9px 16px;border-bottom:1px solid #1d2126;font:12.5px 'IBM Plex Mono',monospace;opacity:{{ r.op }};text-decoration:{{ r.deco }}">
-              <span style="color:#9aa1aa">{{ r.fecha }} {{ r.hora }}</span>
-              <span style="color:{{ r.tipoColor }}">{{ r.tipoL }}</span>
-              <span>{{ r.monto }}</span>
-              <span style="text-align:right;color:#9aa1aa">{{ r.ars }}</span>
-              <span style="text-align:right;color:{{ r.ccColor }}">{{ r.cc }}</span>
-            </div>
-          </sc-for>
-          <sc-if value="{{ cliEmpty }}" hint-placeholder-val="{{ false }}">
-            <div style="padding:24px 16px;color:#9aa1aa;text-align:center">Sin movimientos todavía.</div>
-          </sc-if>
-        </div>
+        </sc-for>
+        <sc-if value="{{ pfVacio }}" hint-placeholder-val="{{ false }}">
+          <div style="padding:24px 16px;color:#9aa1aa;text-align:center">Todavía no hay plazos fijos cargados.</div>
+        </sc-if>
       </section>
+      <div style="font-size:11.5px;color:#5f6670;line-height:1.5">El capital sale de la caja al armar el plazo fijo. Al acreditarlo vuelve capital + interés a la caja elegida, y el interés se cuenta como ganancia ese día. Interés = capital × TNA × meses / 12.</div>
     </div>
   </sc-if>
 
@@ -322,7 +322,7 @@ input::placeholder{color:#5f6670}
         <div style="display:grid;grid-template-columns:70px minmax(0,1fr) 150px minmax(0,1fr);min-width:520px;gap:14px;padding:9px 16px;font:500 10px 'IBM Plex Mono',monospace;letter-spacing:.08em;color:#5f6670;border-bottom:1px solid #22262b">
           <span>MONEDA</span><span style="text-align:right">SEGÚN SISTEMA</span><span style="text-align:right">CONTADO</span><span style="text-align:right">DIFERENCIA</span>
         </div>
-        <sc-for list="{{ arqRows }}" as="a" hint-placeholder-count="5">
+        <sc-for list="{{ arqRows }}" as="a" hint-placeholder-count="6">
           <div style="display:grid;grid-template-columns:70px minmax(0,1fr) 150px minmax(0,1fr);min-width:520px;gap:14px;align-items:center;padding:10px 16px;border-bottom:1px solid #1d2126;font:13px 'IBM Plex Mono',monospace">
             <span style="color:#f2b544;font-weight:600">{{ a.m }}</span>
             <span style="text-align:right">{{ a.sis }}</span>
@@ -352,7 +352,7 @@ input::placeholder{color:#5f6670}
             <button onClick="{{ v.pagar }}" style="justify-self:end;padding:5px 9px;border:1px solid #262b31;border-radius:4px;background:none;cursor:pointer;font:11px 'IBM Plex Sans',sans-serif" style-hover="border-color:#9aa1aa">Pagar</button>
           </div>
         </sc-for>
-        <div style="padding:10px 16px;font-size:11.5px;color:#5f6670">USD: 5 puntos ($5 por dólar), menos uno por cada peso peor que la cotización del día. USDT: 3% salvo que se cargue otro.</div>
+        <div style="padding:10px 16px;font-size:11.5px;color:#5f6670">La comisión se carga en pesos en cada compra o venta con vendedor.</div>
       </section>
       <section style="background:#15181c;border:1px solid #262b31;border-radius:6px;overflow:hidden">
         <div style="padding:12px 16px;border-bottom:1px solid #262b31;font:500 11px 'IBM Plex Mono',monospace;letter-spacing:.08em;color:#9aa1aa">ARQUEOS ANTERIORES</div>
@@ -533,10 +533,10 @@ input::placeholder{color:#5f6670}
               <sc-for list="{{ vendOpts }}" as="o" hint-placeholder-count="2"><option value="{{ o.id }}">{{ o.name }}</option></sc-for>
             </select>
           </label>
-          <sc-if value="{{ f.showComPct }}" hint-placeholder-val="{{ false }}">
+          <sc-if value="{{ f.showComVend }}" hint-placeholder-val="{{ false }}">
             <label style="display:flex;flex-direction:column;gap:6px">
-              <span style="font:500 10px 'IBM Plex Mono',monospace;letter-spacing:.08em;color:#9aa1aa">COMISIÓN %</span>
-              <input type="text" inputMode="decimal" min="0" value="{{ form.comPct }}" onChange="{{ on.comPct }}" placeholder="3" style="padding:9px 10px;border:1px solid #262b31;border-radius:4px;background:#0f1114;outline:none;font:14px 'IBM Plex Mono',monospace">
+              <span style="font:500 10px 'IBM Plex Mono',monospace;letter-spacing:.08em;color:#9aa1aa">COMISIÓN $</span>
+              <input type="text" inputMode="decimal" min="0" value="{{ form.comVend }}" onChange="{{ on.comVend }}" placeholder="$" style="padding:9px 10px;border:1px solid #262b31;border-radius:4px;background:#0f1114;outline:none;font:14px 'IBM Plex Mono',monospace">
             </label>
           </sc-if>
         </div>
@@ -571,7 +571,65 @@ input::placeholder{color:#5f6670}
         </label>
         <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">
           <label style="display:flex;flex-direction:column;gap:6px">
-            <span style="font:500 10px 'IBM Plex Mono',monospace;letter-spacing:.08em;color:#9aa1aa">INTERÉS MENSUAL %</span>
+            <span style="font:500 10px 'IBM Plex Mono',monospace;letter-spacing:.08em;color:#9aa1aa">{{ f.tasaL }}</span>
+            <input type="text" inputMode="decimal" min="0" value="{{ form.tasa }}" onChange="{{ on.tasa }}" placeholder="%" style="padding:9px 10px;border:1px solid #262b31;border-radius:4px;background:#0f1114;outline:none;font:14px 'IBM Plex Mono',monospace">
+          </label>
+          <label style="display:flex;flex-direction:column;gap:6px">
+            <span style="font:500 10px 'IBM Plex Mono',monospace;letter-spacing:.08em;color:#9aa1aa">PLAZO</span>
+            <div style="display:flex;gap:6px;min-width:0">
+              <sc-if value="{{ f.plazoDias }}" hint-placeholder-val="{{ false }}">
+                <input type="text" inputMode="numeric" value="{{ form.dias }}" onChange="{{ on.dias }}" placeholder="días" style="flex:1;min-width:0;padding:9px 10px;border:1px solid #262b31;border-radius:4px;background:#0f1114;outline:none;font:14px 'IBM Plex Mono',monospace">
+              </sc-if>
+              <sc-if value="{{ f.plazoMeses }}" hint-placeholder-val="{{ true }}">
+                <input type="text" inputMode="decimal" value="{{ form.meses }}" onChange="{{ on.meses }}" style="flex:1;min-width:0;padding:9px 10px;border:1px solid #262b31;border-radius:4px;background:#0f1114;outline:none;font:14px 'IBM Plex Mono',monospace">
+              </sc-if>
+              <select value="{{ form.plazoU }}" onChange="{{ on.plazoU }}" style="padding:9px 6px;border:1px solid #262b31;border-radius:4px;background:#0f1114;outline:none">
+                <option value="meses">Meses</option>
+                <option value="dias">Días</option>
+              </select>
+            </div>
+          </label>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ f.isPlazoFijo }}" hint-placeholder-val="{{ false }}">
+        <label style="display:flex;flex-direction:column;gap:6px">
+          <span style="font:500 10px 'IBM Plex Mono',monospace;letter-spacing:.08em;color:#9aa1aa">CAPITAL (ARS)</span>
+          <input type="text" inputMode="decimal" value="{{ form.monto }}" onChange="{{ on.monto }}" placeholder="0" style="padding:9px 10px;border:1px solid #262b31;border-radius:4px;background:#0f1114;outline:none;font:15px 'IBM Plex Mono',monospace">
+        </label>
+        <label style="display:flex;flex-direction:column;gap:6px">
+          <span style="font:500 10px 'IBM Plex Mono',monospace;letter-spacing:.08em;color:#9aa1aa">FECHA EN QUE SE HIZO</span>
+          <input type="date" value="{{ f.fechaVal }}" max="{{ f.hoy }}" onChange="{{ on.fecha }}" style="padding:8px 10px;border:1px solid #262b31;border-radius:4px;background:#0f1114;outline:none;font:14px 'IBM Plex Mono',monospace">
+        </label>
+      </sc-if>
+
+      <sc-if value="{{ f.isPfAcred }}" hint-placeholder-val="{{ false }}">
+        <div style="display:flex;flex-direction:column;gap:4px;padding:12px 14px;border:1px solid #262b31;border-radius:4px;background:#0f1114;font:12.5px 'IBM Plex Mono',monospace">
+          <span style="font-family:'IBM Plex Sans',sans-serif;font-size:13px;color:#e8eaed">{{ f.pf.nombre }}</span>
+          <span style="color:#9aa1aa">Capital {{ f.pf.capital }} · interés {{ f.pf.gan }} · {{ f.pf.tasa }}</span>
+          <span style="color:#9aa1aa">A acreditar <span style="color:#e8eaed">{{ f.pf.total }}</span> · {{ f.pf.vence }}</span>
+        </div>
+        <label style="display:flex;flex-direction:column;gap:6px">
+          <span style="font:500 10px 'IBM Plex Mono',monospace;letter-spacing:.08em;color:#9aa1aa">{{ f.pf.fechaL }}</span>
+          <input type="date" value="{{ f.fechaVal }}" min="{{ f.pf.desde }}" max="{{ f.hoy }}" onChange="{{ on.fecha }}" style="padding:8px 10px;border:1px solid #262b31;border-radius:4px;background:#0f1114;outline:none;font:14px 'IBM Plex Mono',monospace">
+        </label>
+        <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:12.5px"><input type="checkbox" checked="{{ form.pfRenov }}" onChange="{{ on.pfRenov }}" style="accent-color:#f2b544">Renovar (armar un plazo fijo nuevo con esta plata)</label>
+        <sc-if value="{{ form.pfRenov }}" hint-placeholder-val="{{ false }}">
+          <label style="display:flex;flex-direction:column;gap:6px">
+            <span style="font:500 10px 'IBM Plex Mono',monospace;letter-spacing:.08em;color:#9aa1aa">MONTO DEL NUEVO PLAZO FIJO (ARS)</span>
+            <input type="text" inputMode="decimal" value="{{ form.pfNuevo }}" onChange="{{ on.pfNuevo }}" placeholder="0" style="padding:9px 10px;border:1px solid #262b31;border-radius:4px;background:#0f1114;outline:none;font:15px 'IBM Plex Mono',monospace">
+          </label>
+          <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px">
+            <button onClick="{{ f.pf.mismo }}" style="padding:7px 6px;border:1px solid #262b31;border-radius:4px;background:none;color:#9aa1aa;cursor:pointer;font-size:12px" style-hover="border-color:#9aa1aa">Mismo capital · {{ f.pf.capital }}</button>
+            <button onClick="{{ f.pf.conInt }}" style="padding:7px 6px;border:1px solid #262b31;border-radius:4px;background:none;color:#9aa1aa;cursor:pointer;font-size:12px" style-hover="border-color:#9aa1aa">Capital + interés · {{ f.pf.total }}</button>
+          </div>
+        </sc-if>
+      </sc-if>
+
+      <sc-if value="{{ f.pfTasa }}" hint-placeholder-val="{{ false }}">
+        <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">
+          <label style="display:flex;flex-direction:column;gap:6px">
+            <span style="font:500 10px 'IBM Plex Mono',monospace;letter-spacing:.08em;color:#9aa1aa">TASA ANUAL (TNA) %</span>
             <input type="text" inputMode="decimal" min="0" value="{{ form.tasa }}" onChange="{{ on.tasa }}" placeholder="%" style="padding:9px 10px;border:1px solid #262b31;border-radius:4px;background:#0f1114;outline:none;font:14px 'IBM Plex Mono',monospace">
           </label>
           <label style="display:flex;flex-direction:column;gap:6px">
@@ -630,7 +688,7 @@ input::placeholder{color:#5f6670}
         <label style="display:flex;flex-direction:column;gap:6px">
           <span style="font:500 10px 'IBM Plex Mono',monospace;letter-spacing:.08em;color:#9aa1aa">CONCEPTO</span>
           <select value="{{ form.sub }}" onChange="{{ on.sub }}" style="padding:9px 10px;border:1px solid #262b31;border-radius:4px;background:#0f1114;outline:none">
-            <option value="gasto">Gasto (sale de caja)</option><option value="retiro">Retiro de socio (sale de caja)</option><option value="aporte">Aporte (entra a caja)</option><option value="ajmas">Ajuste sobrante (entra a caja)</option><option value="ajmenos">Ajuste faltante (sale de caja)</option><option value="comision">Pago a vendedor (sale de caja)</option>
+            <option value="gasto">Gasto (sale de caja)</option><option value="retiro">Retiro de socio (sale de caja)</option><option value="aporte">Aporte (entra a caja)</option><option value="ajmas">Ajuste sobrante (entra a caja)</option><option value="ajmenos">Ajuste faltante (sale de caja)</option><option value="comision">Pago a vendedor (sale de caja)</option><option value="deposito">Depósito al banco (efectivo → transferencia)</option><option value="extraccion">Extracción del banco (transferencia → efectivo)</option>
           </select>
         </label>
         <sc-if value="{{ f.isComision }}" hint-placeholder-val="{{ false }}">
@@ -642,6 +700,14 @@ input::placeholder{color:#5f6670}
             </select>
           </label>
         </sc-if>
+        <sc-if value="{{ f.isTraspaso }}" hint-placeholder-val="{{ false }}">
+          <label style="display:flex;flex-direction:column;gap:6px">
+            <span style="font:500 10px 'IBM Plex Mono',monospace;letter-spacing:.08em;color:#9aa1aa">MONTO (ARS)</span>
+            <input type="text" inputMode="decimal" value="{{ form.monto }}" onChange="{{ on.monto }}" placeholder="0" style="padding:9px 10px;border:1px solid #262b31;border-radius:4px;background:#0f1114;outline:none;font:15px 'IBM Plex Mono',monospace">
+          </label>
+          <span style="margin-top:-8px;font-size:11.5px;color:#5f6670">Pasa pesos de una caja a la otra. No es gasto ni ingreso.</span>
+        </sc-if>
+        <sc-if value="{{ f.noTraspaso }}" hint-placeholder-val="{{ true }}">
         <div style="display:grid;grid-template-columns:110px minmax(0,1fr);gap:10px">
           <label style="display:flex;flex-direction:column;gap:6px">
             <span style="font:500 10px 'IBM Plex Mono',monospace;letter-spacing:.08em;color:#9aa1aa">MONEDA</span>
@@ -654,11 +720,41 @@ input::placeholder{color:#5f6670}
             <input type="text" inputMode="decimal" value="{{ form.monto }}" onChange="{{ on.monto }}" placeholder="0" style="padding:9px 10px;border:1px solid #262b31;border-radius:4px;background:#0f1114;outline:none;font:15px 'IBM Plex Mono',monospace">
           </label>
         </div>
+        </sc-if>
+      </sc-if>
+
+      <sc-if value="{{ f.showMedio }}" hint-placeholder-val="{{ true }}">
+        <div style="display:flex;flex-direction:column;gap:6px">
+          <span style="font:500 10px 'IBM Plex Mono',monospace;letter-spacing:.08em;color:#9aa1aa">{{ f.medioL }}</span>
+          <sc-if value="{{ f.noMixto }}" hint-placeholder-val="{{ true }}">
+            <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px">
+              <sc-for list="{{ f.medioBtns }}" as="b" hint-placeholder-count="2">
+                <button onClick="{{ b.go }}" style="padding:8px 6px;border:1px solid {{ b.bd }};border-radius:4px;background:{{ b.bg }};color:{{ b.fg }};cursor:pointer;font-size:12.5px">{{ b.l }}</button>
+              </sc-for>
+            </div>
+          </sc-if>
+          <sc-if value="{{ f.isMixto }}" hint-placeholder-val="{{ false }}">
+            <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">
+              <label style="display:flex;flex-direction:column;gap:4px">
+                <span style="font:500 10px 'IBM Plex Mono',monospace;letter-spacing:.08em;color:#9aa1aa">EFECTIVO $</span>
+                <input type="text" inputMode="decimal" value="{{ form.mixEf }}" onChange="{{ on.mixEf }}" placeholder="0" style="padding:9px 10px;border:1px solid #262b31;border-radius:4px;background:#0f1114;outline:none;font:14px 'IBM Plex Mono',monospace">
+              </label>
+              <label style="display:flex;flex-direction:column;gap:4px">
+                <span style="font:500 10px 'IBM Plex Mono',monospace;letter-spacing:.08em;color:#9aa1aa">TRANSFERENCIA $</span>
+                <input type="text" inputMode="decimal" value="{{ form.mixTr }}" onChange="{{ on.mixTr }}" placeholder="0" style="padding:9px 10px;border:1px solid #262b31;border-radius:4px;background:#0f1114;outline:none;font:14px 'IBM Plex Mono',monospace">
+              </label>
+            </div>
+            <span style="font-size:11.5px;color:#5f6670">{{ f.mixL }}</span>
+          </sc-if>
+          <sc-if value="{{ f.showMix }}" hint-placeholder-val="{{ false }}">
+            <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:12.5px;color:#9aa1aa"><input type="checkbox" checked="{{ form.mixto }}" onChange="{{ on.mixto }}" style="accent-color:#f2b544">Combinar efectivo y transferencia</label>
+          </sc-if>
+        </div>
       </sc-if>
 
       <label style="display:flex;flex-direction:column;gap:6px">
         <span style="font:500 10px 'IBM Plex Mono',monospace;letter-spacing:.08em;color:#9aa1aa">NOTA</span>
-        <input value="{{ form.nota }}" onChange="{{ on.nota }}" placeholder="Opcional" style="padding:9px 10px;border:1px solid #262b31;border-radius:4px;background:#0f1114;outline:none">
+        <input value="{{ form.nota }}" onChange="{{ on.nota }}" placeholder="{{ f.notaPh }}" style="padding:9px 10px;border:1px solid #262b31;border-radius:4px;background:#0f1114;outline:none">
       </label>
 
       <div style="display:flex;flex-direction:column;gap:8px;padding:14px 16px;background:#0f1114;border:1px solid #262b31;border-radius:6px;font:12.5px 'IBM Plex Mono',monospace">
@@ -675,6 +771,63 @@ input::placeholder{color:#5f6670}
   </div>
 </sc-if>
 
+<sc-if value="{{ cliOpen }}" hint-placeholder-val="{{ false }}">
+  <div onClick="{{ cerrarCli }}" style="position:fixed;inset:0;background:rgba(5,6,8,.6);z-index:20"></div>
+  <div style="position:fixed;top:0;right:0;bottom:0;width:820px;max-width:100%;display:flex;flex-direction:column;background:#0f1114;border-left:1px solid #262b31;z-index:21;box-shadow:-20px 0 40px rgba(0,0,0,.4)">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 20px;border-bottom:1px solid #262b31;background:#15181c">
+      <span style="font-size:15px;font-weight:600">Historial del cliente</span>
+      <button onClick="{{ cerrarCli }}" style="padding:2px 6px;border:1px solid #262b31;border-radius:3px;background:none;color:#9aa1aa;cursor:pointer;font:11px 'IBM Plex Mono',monospace">Esc</button>
+    </div>
+      <div style="flex:1;overflow:auto;display:flex;flex-direction:column;gap:16px;padding:16px 20px">
+        <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:16px;padding:18px 20px;background:#15181c;border:1px solid #262b31;border-radius:6px">
+          <div style="display:flex;flex-direction:column;gap:6px">
+            <span style="font-size:20px;font-weight:600">{{ cli.name }} <span style="font:500 10px 'IBM Plex Mono',monospace;letter-spacing:.08em;color:#f2b544">{{ cli.archL }}</span></span>
+            <span style="font:12px 'IBM Plex Mono',monospace;color:#9aa1aa">{{ cli.ops }} operaciones · ganancia generada {{ cli.gan }}</span>
+          </div>
+          <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px">
+            <span style="font:500 11px 'IBM Plex Mono',monospace;letter-spacing:.08em;color:#9aa1aa">{{ cli.saldoL }}</span>
+            <span style="font:500 24px 'IBM Plex Mono',monospace;color:{{ cli.color }}">{{ cli.saldo }}</span>
+          </div>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px">
+          <sc-if value="{{ cli.activo }}" hint-placeholder-val="{{ true }}">
+            <button onClick="{{ cli.nuevaOp }}" style="padding:8px 14px;border:1px solid #262b31;border-radius:4px;background:#15181c;cursor:pointer" style-hover="border-color:#9aa1aa">Nueva operación</button>
+            <button onClick="{{ cli.pago }}" style="padding:8px 14px;border:1px solid #262b31;border-radius:4px;background:#15181c;cursor:pointer" style-hover="border-color:#9aa1aa">{{ cli.pagoL }}</button>
+          </sc-if>
+          <div style="flex:1"></div>
+          <sc-if value="{{ cli.editable }}" hint-placeholder-val="{{ true }}">
+            <button onClick="{{ cli.renombrar }}" style="padding:8px 14px;border:1px solid #262b31;border-radius:4px;background:#15181c;cursor:pointer;color:#9aa1aa" style-hover="border-color:#9aa1aa">Editar nombre</button>
+          </sc-if>
+          <sc-if value="{{ cli.puedeArchivar }}" hint-placeholder-val="{{ false }}">
+            <button onClick="{{ cli.archivar }}" style="padding:8px 14px;border:1px solid #262b31;border-radius:4px;background:#15181c;cursor:pointer;color:#9aa1aa" style-hover="border-color:#9aa1aa">Archivar</button>
+          </sc-if>
+          <sc-if value="{{ cli.archivado }}" hint-placeholder-val="{{ false }}">
+            <button onClick="{{ cli.reactivar }}" style="padding:8px 14px;border:1px solid #262b31;border-radius:4px;background:#15181c;cursor:pointer" style-hover="border-color:#9aa1aa">Reactivar</button>
+          </sc-if>
+          <sc-if value="{{ cli.puedeBorrar }}" hint-placeholder-val="{{ false }}">
+            <button onClick="{{ cli.eliminar }}" style="padding:8px 14px;border:1px solid #262b31;border-radius:4px;background:#15181c;cursor:pointer;color:#ef6b5e" style-hover="border-color:#ef6b5e">Eliminar</button>
+          </sc-if>
+        </div>
+        <div style="background:#15181c;border:1px solid #262b31;border-radius:6px;overflow-x:auto">
+          <div style="display:grid;grid-template-columns:96px 84px minmax(120px,1fr) 130px 130px;min-width:640px;gap:12px;padding:9px 16px;font:500 10px 'IBM Plex Mono',monospace;letter-spacing:.08em;color:#5f6670;border-bottom:1px solid #262b31">
+            <span>FECHA</span><span>TIPO</span><span>DETALLE</span><span style="text-align:right">TOTAL ARS</span><span style="text-align:right">CTA. CTE.</span>
+          </div>
+          <sc-for list="{{ cliRows }}" as="r" hint-placeholder-count="6">
+            <div title="{{ r.tip }}" style="display:grid;grid-template-columns:96px 84px minmax(120px,1fr) 130px 130px;min-width:640px;gap:12px;padding:9px 16px;border-bottom:1px solid #1d2126;font:12.5px 'IBM Plex Mono',monospace;opacity:{{ r.op }};text-decoration:{{ r.deco }}">
+              <span style="color:#9aa1aa">{{ r.fecha }} {{ r.hora }}</span>
+              <span style="color:{{ r.tipoColor }}">{{ r.tipoL }}</span>
+              <span>{{ r.monto }}</span>
+              <span style="text-align:right;color:#9aa1aa">{{ r.ars }}</span>
+              <span style="text-align:right;color:{{ r.ccColor }}">{{ r.cc }}</span>
+            </div>
+          </sc-for>
+          <sc-if value="{{ cliEmpty }}" hint-placeholder-val="{{ false }}">
+            <div style="padding:24px 16px;color:#9aa1aa;text-align:center">Sin movimientos todavía.</div>
+          </sc-if>
+        </div>
+      </div>
+  </div>
+</sc-if>
 <sc-if value="{{ vend.abierto }}" hint-placeholder-val="{{ false }}">
   <div onClick="{{ vend.cerrar }}" style="position:fixed;inset:0;background:rgba(5,6,8,.6);z-index:20"></div>
   <div style="position:fixed;top:0;right:0;bottom:0;width:760px;max-width:100%;display:flex;flex-direction:column;background:#15181c;border-left:1px solid #262b31;z-index:21;box-shadow:-20px 0 40px rgba(0,0,0,.4)">
@@ -758,7 +911,7 @@ input::placeholder{color:#5f6670}
       <button onClick="{{ inicio.cerrar }}" style="padding:2px 6px;border:1px solid #262b31;border-radius:3px;background:none;color:#9aa1aa;cursor:pointer;font:11px 'IBM Plex Mono',monospace">Esc</button>
     </div>
     <div style="flex:1;overflow:auto;display:flex;flex-direction:column;gap:14px;padding:18px 20px">
-      <span style="color:#9aa1aa;line-height:1.5">Cargá lo que hay hoy en caja y, para cada moneda extranjera, cuánto la pagaron en promedio. Saldo vacío = 0; costo vacío = cotización de compra de hoy.</span>
+      <span style="color:#9aa1aa;line-height:1.5">Cargá lo que hay hoy en caja (los pesos separados en efectivo y en banco) y, para cada moneda extranjera, cuánto la pagaron en promedio. Saldo vacío = 0; costo vacío = cotización de compra de hoy.</span>
       <div style="display:flex;flex-direction:column;gap:8px">
         <div style="display:grid;grid-template-columns:52px minmax(0,1fr) minmax(0,1.3fr) minmax(0,1fr);gap:10px;font:500 10px 'IBM Plex Mono',monospace;letter-spacing:.08em;color:#9aa1aa">
           <span></span><span></span><span style="text-align:right">SALDO</span><span style="text-align:right">COSTO ($)</span>
@@ -792,20 +945,34 @@ input::placeholder{color:#5f6670}
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props="{&quot;confirmarAnulacion&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Comportamiento&quot;}}">
 const DAY=864e5, CUR=['USD','USDT','EUR','BRL'], ALL=['ARS','USD','USDT','EUR','BRL'];
-const SYM={ARS:'$',USD:'US$',USDT:'USDT',EUR:'€',BRL:'R$'};
-const TIPOS=[{k:'compra',l:'Compra',c:'#4cc38a'},{k:'venta',l:'Venta',c:'#f2b544'},{k:'prestamo',l:'Préstamo',c:'#c79bff'},{k:'pago',l:'Pago recibido',s:'Pago rec.',c:'#4cc38a'},{k:'pagoent',l:'Pago entregado',s:'Pago ent.',c:'#ef6b5e'},{k:'caja',l:'Mov. de caja',s:'Caja',c:'#9aa1aa'}];
-const TL=Object.fromEntries(TIPOS.map(t=>[t.k,t]));
-const SUBS=[{k:'gasto',l:'Gasto',s:-1},{k:'retiro',l:'Retiro de socio',s:-1},{k:'aporte',l:'Aporte',s:1},{k:'ajmas',l:'Ajuste sobrante',s:1},{k:'ajmenos',l:'Ajuste faltante',s:-1},{k:'comision',l:'Pago a vendedor',s:-1}];
+// los pesos se llevan en dos cajas: efectivo (ARS) y transferencia / banco (ARST)
+const CAJAS=['ARS','ARST','USD','USDT','EUR','BRL'];
+const SYM={ARS:'$',ARST:'$',USD:'US$',USDT:'USDT',EUR:'€',BRL:'R$'};
+const CL={ARS:'ARS',ARST:'ARS TRF'};const cl=k=>CL[k]||k;
+const MEDIOS=[{k:'efectivo',l:'Efectivo'},{k:'transferencia',l:'Transferencia'}];
+const esTrf=tx=>tx.medio==='transferencia';
+// medio 'mixto': parte en efectivo y parte por transferencia; trf = los pesos que fueron por transferencia
+const MIXTO_TIPOS=['compra','venta','pago','pagoent','prestamo','plazofijo','pfacred'];
+const medioL=tx=>tx.medio==='mixto'?'efectivo + transferencia':esTrf(tx)?'transferencia':'efectivo';
+// a qué caja de pesos va una operación
+const ak=tx=>esTrf(tx)?'ARST':'ARS';
+// pasar pesos de una caja a la otra: no es gasto ni ingreso
+const TRASPASO=['deposito','extraccion'];
+const TIPOS=[{k:'compra',l:'Compra',c:'#4cc38a'},{k:'venta',l:'Venta',c:'#f2b544'},{k:'prestamo',l:'Préstamo',c:'#c79bff'},{k:'pago',l:'Pago recibido',s:'Pago rec.',c:'#4cc38a'},{k:'pagoent',l:'Pago entregado',s:'Pago ent.',c:'#ef6b5e'},{k:'plazofijo',l:'Plazo fijo',s:'Plazo fijo',c:'#5fb3d9'},{k:'caja',l:'Mov. de caja',s:'Caja',c:'#9aa1aa'}];
+// la acreditación de un plazo fijo no se elige como tipo: se hace desde la sección Plazos fijos
+const TIPOS_EXTRA=[{k:'pfacred',l:'Acreditación plazo fijo',s:'Acred. PF',c:'#5fb3d9'}];
+const TL=Object.fromEntries(TIPOS.concat(TIPOS_EXTRA).map(t=>[t.k,t]));
+const SUBS=[{k:'gasto',l:'Gasto',s:-1},{k:'retiro',l:'Retiro de socio',s:-1},{k:'aporte',l:'Aporte',s:1},{k:'ajmas',l:'Ajuste sobrante',s:1},{k:'ajmenos',l:'Ajuste faltante',s:-1},{k:'comision',l:'Pago a vendedor',s:-1},{k:'deposito',l:'Depósito al banco',s:0},{k:'extraccion',l:'Extracción del banco',s:0}];
+// monto con signo para mostrar un movimiento de caja (los traspasos se muestran en positivo)
+const signoCaja=tx=>TRASPASO.includes(tx.sub)?tx.monto:((SL[tx.sub]||{s:1}).s)*tx.monto;
 const SL=Object.fromEntries(SUBS.map(s=>[s.k,s]));
-const NOCLI=['chequecobro','chequerech','caja'];
-const NAV=[['resumen','Resumen del día'],['operaciones','Operaciones'],['clientes','Clientes'],['cuentas','Cuentas corrientes'],['caja','Caja y arqueo'],['cotizaciones','Cotizaciones'],['reportes','Reportes']];
+const NOCLI=['chequecobro','chequerech','caja','plazofijo','pfacred'];
+const NAV=[['resumen','Resumen del día'],['operaciones','Operaciones'],['clientes','Clientes'],['cuentas','Cuentas corrientes'],['caja','Caja y arqueo'],['cotizaciones','Cotizaciones'],['reportes','Reportes'],['plazos','Plazos fijos']];
 const KEY='norbix-v1';
 const DATA=['clients','txs','rates','ccDesc','rateLog','cajaInicial','costoInicial','arqueos','demo','vendedores'];
-// comisión de vendedores. USD: en puntos (1 punto = $1 por dólar), tope 5, baja un punto por cada peso
-// que el precio queda peor que la cotización del día. USDT: porcentaje del total (3% salvo que se cargue otro).
+// comisión de vendedores: monto en pesos (comV) que el usuario carga en cada compra o venta.
+// Las operaciones viejas pueden tener comPts (puntos) o comPct (%): su comV se respeta tal cual se guardó.
 const VENDEDORES=[{id:'v1',name:'Bernardo'},{id:'v2',name:'Valentin'}];
-const PUNTOS_MAX=5,PCT_USDT=3;
-const puntosVend=(tipo,precio,ref)=>Math.min(PUNTOS_MAX,Math.max(0,PUNTOS_MAX-(tipo==='compra'?precio-ref:ref-precio)));
 const pick=j=>Object.fromEntries(DATA.map(k=>[k,j[k]]));
 const dataJson=S=>JSON.stringify(pick(S));
 const fmt=n=>Math.round(n).toLocaleString('es-AR');
@@ -818,9 +985,18 @@ const ddmm=ts=>{const d=new Date(ts);return p2(d.getDate())+'/'+p2(d.getMonth()+
 const iso=ts=>{const d=new Date(ts);return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())};
 // 'YYYY-MM-DD' en hora local (new Date('YYYY-MM-DD') lo toma como UTC y en AR queda el día anterior)
 const vtoTs=s=>s?new Date(s+'T00:00').getTime():null;
+const ymd=ts=>{const d=new Date(ts);return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())};
+// fecha elegida a mano (plazos fijos cargados tarde): sin fecha o el mismo día queda la hora base;
+// un día anterior se guarda al mediodía. No se aceptan fechas futuras.
+const fechaOp=(s,base)=>{
+  if(!s)return {ts:base};
+  const d=vtoTs(s);if(!d||isNaN(d))return {err:'Fecha inválida'};
+  if(d>sod(Date.now()))return {err:'La fecha no puede ser futura'};
+  return {ts:d===sod(base)?base:d+12*36e5};
+};
 const ago=ts=>{const m=Math.round((Date.now()-ts)/6e4);return m<1?'recién':m<60?'hace '+m+' min':m<1440?'hace '+Math.round(m/60)+' h':'el '+ddmm(ts)};
 const mkey=ts=>{const d=new Date(ts);return d.getFullYear()+'-'+p2(d.getMonth()+1)};
-const NOMBRE={ARS:'Pesos',USD:'Dólares',USDT:'Tether',EUR:'Euros',BRL:'Reales'};
+const NOMBRE={ARS:'Pesos efectivo',ARST:'Pesos transferencia',USD:'Dólares',USDT:'Tether',EUR:'Euros',BRL:'Reales'};
 const MES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
 // formato argentino: 1.780,85. Sin coma, "1.500" es mil quinientos, pero "1385.5" sigue siendo decimal
 const num=v=>{
@@ -855,19 +1031,31 @@ function gan(tx,D){
   // el interés del préstamo se reconoce al cobrar, en proporción a lo pagado
   if(tx.tipo==='pago')return imputs(tx).reduce((a,i)=>{const l=D.byId[i.loanId];return a+(l&&l.total?i.monto*l.gan/l.total:0)},0);
   if(tx.tipo==='cheque'||tx.tipo==='cobranza')return tx.gan||0;
+  // plazo fijo: el interés se reconoce al acreditar
+  if(tx.tipo==='pfacred')return tx.gan||0;
   return 0;
 }
 function eff(tx){
   const e={};
-  if(tx.tipo==='compra'){e[tx.moneda]=tx.monto;e.ARS=tx.cuenta?0:-netoArs(tx)}
-  else if(tx.tipo==='venta'){e[tx.moneda]=-tx.monto;e.ARS=tx.cuenta?0:netoArs(tx)}
-  else if(tx.tipo==='cheque')e.ARS=-tx.ars;
-  else if(tx.tipo==='prestamo')e.ARS=-tx.monto;
-  else if(tx.tipo==='cobranza')e.ARS=tx.gan;
-  else if(tx.tipo==='pago')e.ARS=tx.monto;
-  else if(tx.tipo==='pagoent')e.ARS=-tx.monto;
-  else if(tx.tipo==='chequecobro')e.ARS=tx.monto;
-  else if(tx.tipo==='caja')e[tx.moneda]=((SL[tx.sub]||{s:0}).s)*tx.monto;
+  const P=ak(tx);
+  if(tx.tipo==='compra'){e[tx.moneda]=tx.monto;e[P]=tx.cuenta?0:-netoArs(tx)}
+  else if(tx.tipo==='venta'){e[tx.moneda]=-tx.monto;e[P]=tx.cuenta?0:netoArs(tx)}
+  else if(tx.tipo==='cheque')e[P]=-tx.ars;
+  else if(tx.tipo==='prestamo')e[P]=-tx.monto;
+  else if(tx.tipo==='cobranza')e[P]=tx.gan;
+  else if(tx.tipo==='pago')e[P]=tx.monto;
+  else if(tx.tipo==='pagoent')e[P]=-tx.monto;
+  // al renovar la plata no pasa por la caja: solo se mueve la diferencia entre lo acreditado y lo que se vuelve a poner (reinv)
+  else if(tx.tipo==='plazofijo')e[P]=tx.renueva?0:-tx.monto;
+  else if(tx.tipo==='pfacred')e[P]=tx.monto-(tx.reinv||0);
+  else if(tx.tipo==='chequecobro')e[P]=tx.monto;
+  else if(tx.tipo==='caja'){
+    if(tx.sub==='deposito'){e.ARS=-tx.monto;e.ARST=tx.monto}
+    else if(tx.sub==='extraccion'){e.ARST=-tx.monto;e.ARS=tx.monto}
+    else e[tx.moneda==='ARS'?P:tx.moneda]=((SL[tx.sub]||{s:0}).s)*tx.monto;
+  }
+  // pago combinado: la parte por transferencia pasa a la caja de banco, el resto queda en efectivo
+  if(tx.medio==='mixto'&&e.ARS){const s=Math.sign(e.ARS),t=Math.min(tx.trf||0,Math.abs(e.ARS));e.ARST=s*t;e.ARS-=s*t}
   return e;
 }
 function ccEff(tx){
@@ -909,6 +1097,7 @@ function derive(S){
   const act=S.txs.filter(t=>!t.anulada);
   const byId=Object.fromEntries(S.txs.map(t=>[t.id,t]));
   const caja=Object.assign({},S.cajaInicial),saldo={},paid={},chqDone={};
+  CAJAS.forEach(m=>caja[m]=caja[m]||0);
   act.forEach(tx=>{
     const e=eff(tx);for(const k in e)caja[k]=(caja[k]||0)+e[k];
     saldo[tx.clienteId]=(saldo[tx.clienteId]||0)+ccEff(tx);
@@ -917,7 +1106,10 @@ function derive(S){
   });
   const loans=act.filter(t=>t.tipo==='prestamo').map(t=>{const pg=paid[t.id]||0;return {tx:t,pg,rest:Math.max(0,t.total-pg)}});
   const cartera=act.filter(t=>t.tipo==='cheque'&&!chqDone[t.id]);
-  return Object.assign({act,byId,caja,saldo,paid,loans,cartera,chqDone},costos(S,act));
+  // plazos fijos: abierto mientras no tenga una acreditación activa
+  const pfAcred={};act.forEach(t=>{if(t.tipo==='pfacred')pfAcred[t.pfId]=t});
+  const pfs=act.filter(t=>t.tipo==='plazofijo').map(t=>({tx:t,acred:pfAcred[t.id]||null}));
+  return Object.assign({act,byId,caja,saldo,paid,loans,cartera,chqDone,pfAcred,pfs},costos(S,act));
 }
 // reparte un pago entre los préstamos abiertos del cliente, el que vence primero va primero
 function autoImput(n,cid,D,sel){
@@ -946,7 +1138,7 @@ function seed(){
       const tipo=p<0.5?'compra':'venta';
       const precio=tipo==='compra'?refC:refV;
       const vend=(m==='USD'||m==='USDT')&&r()<0.5?(r()<0.5?'v1':'v2'):'';
-      const cv=!vend?{}:m==='USD'?{comPts:PUNTOS_MAX,comV:monto*PUNTOS_MAX}:{comPct:PCT_USDT,comV:monto*precio*PCT_USDT/100};
+      const cv=!vend?{}:{comV:Math.round(monto*precio*0.03/1000)*1000};
       add(Object.assign({ts,tipo,moneda:m,monto,precio,ars:monto*precio,refC,refV,com:0,cuenta:tipo==='venta'&&r()<0.12,clienteId:cl,nota:'',vend},cv));
     }
   }
@@ -960,9 +1152,12 @@ function seed(){
   add({ts:sod(now-20*DAY)+18*36e5,tipo:'caja',sub:'comision',vend:'v1',moneda:'ARS',monto:300000,ars:300000,clienteId:'',nota:''});
   add({ts:sod(now-20*DAY)+18*36e5,tipo:'caja',sub:'comision',vend:'v2',moneda:'ARS',monto:250000,ars:250000,clienteId:'',nota:''});
   add({ts:sod(now-15*DAY)+18*36e5,tipo:'caja',sub:'retiro',moneda:'USD',monto:2000,ars:2000*base.USD.c,clienteId:'',nota:'Retiro socio'});
+  add({ts:sod(now-8*DAY)+12*36e5,tipo:'caja',sub:'deposito',moneda:'ARS',monto:5000000,ars:5000000,clienteId:'',nota:''});
+  // parte de las operaciones en pesos se cobra o paga por transferencia
+  txs.forEach(t=>{if(!t.cuenta&&(isFx(t.tipo)||t.tipo==='pago')&&r()<0.3)t.medio='transferencia'});
   txs.sort((a,b)=>a.ts-b.ts);
   return {clients,txs,rates:base,ccDesc:2,rateLog:[{ts:now-52*6e4,txt:'USD 1385/1405 · USDT 1392/1418 · EUR 1495/1545 · BRL 236/254'}],
-    cajaInicial:{ARS:60000000,USD:60000,USDT:30000,EUR:10000,BRL:60000},arqueos:[],demo:true,vendedores:VENDEDORES.map(v=>Object.assign({},v))};
+    cajaInicial:{ARS:60000000,ARST:45000000,USD:60000,USDT:30000,EUR:10000,BRL:60000},arqueos:[],demo:true,vendedores:VENDEDORES.map(v=>Object.assign({},v))};
 }
 // Mostrador ya no existe: se borra junto con sus operaciones
 function sinMostrador(j){
@@ -989,31 +1184,34 @@ function load(){
   }
   return seed();
 }
-const NUMF=['monto','precio','com','tasa','meses','comPct'];
-const blankForm=(o={})=>{const f=Object.assign({tipo:'compra',moneda:'USD',monto:'',precio:'',cc:false,com:'',cuenta:false,clienteId:'',tasa:'',meses:'1',vto:'',loanId:'',chequeId:'',sub:'gasto',vend:'',comPct:'',nota:'',editId:''},o);NUMF.forEach(k=>f[k]=fmtIn(f[k]));return f};
+const NUMF=['monto','precio','com','tasa','meses','dias','comVend','mixEf','mixTr','pfNuevo'];
+const blankForm=(o={})=>{const f=Object.assign({tipo:'compra',moneda:'USD',monto:'',precio:'',cc:false,com:'',cuenta:false,clienteId:'',tasa:'',meses:'1',dias:'',plazoU:'meses',vto:'',loanId:'',chequeId:'',sub:'gasto',vend:'',comVend:'',medio:'efectivo',mixto:false,mixEf:'',mixTr:'',pfId:'',pfRenov:false,pfNuevo:'',fecha:'',nota:'',editId:''},o);NUMF.forEach(k=>f[k]=fmtIn(f[k]));return f};
 
-const txToForm=tx=>{const im=imputs(tx);return {editId:tx.id,tipo:tx.tipo,clienteId:tx.clienteId,moneda:tx.moneda,monto:aStr(tx.monto),precio:isFx(tx.tipo)?aStr(tx.precio):'',cc:!!tx.cc,com:tx.com?aStr(tx.com):'',cuenta:!!tx.cuenta,tasa:tx.tasa!=null?aStr(tx.tasa):'',meses:aStr(tx.meses||1),vto:tx.vto||'',loanId:tx.tipo==='pago'?(im.length===1?im[0].loanId:im.length?'':'cc'):'',chequeId:tx.chequeId||'',sub:tx.sub||'gasto',vend:tx.vend||'',comPct:tx.comPct!=null?aStr(tx.comPct):'',nota:tx.nota||''}};
-const CAMPOS=[['clienteId','cliente'],['moneda','moneda'],['monto','monto'],['precio','precio'],['com','comisión'],['tasa','tasa'],['meses','meses'],['vto','vencimiento'],['sub','concepto'],['vend','vendedor'],['comPct','comisión vendedor %'],['cuenta','cuenta corriente'],['cc','cara chica'],['nota','nota']];
+const txToForm=tx=>{const im=imputs(tx);return {editId:tx.id,tipo:tx.tipo,clienteId:tx.clienteId,moneda:tx.moneda,monto:aStr(tx.monto),precio:isFx(tx.tipo)?aStr(tx.precio):'',cc:!!tx.cc,com:tx.com?aStr(tx.com):'',cuenta:!!tx.cuenta,tasa:tx.tasa!=null?aStr(tx.tasa):'',meses:tx.tipo==='prestamo'&&tx.dias?'1':aStr(tx.meses||1),dias:tx.tipo==='prestamo'&&tx.dias?aStr(tx.dias):'',plazoU:tx.tipo==='prestamo'&&tx.dias?'dias':'meses',vto:tx.vto||'',loanId:tx.tipo==='pago'?(im.length===1?im[0].loanId:im.length?'':'cc'):'',chequeId:tx.chequeId||'',sub:tx.sub||'gasto',vend:tx.vend||'',comVend:tx.vend&&tx.comV!=null?aStr(tx.comV):'',fecha:tx.tipo==='plazofijo'?ymd(tx.ts):'',medio:esTrf(tx)?'transferencia':'efectivo',...(tx.medio==='mixto'?(e=>({mixto:true,mixEf:aStr(Math.abs(e.ARS||0)),mixTr:aStr(Math.abs(e.ARST||0))}))(eff(tx)):{}),nota:tx.nota||''}};
+// operaciones que mueven pesos y por eso eligen efectivo o transferencia
+const usaMedio=f=>isFx(f.tipo)?!f.cuenta:['prestamo','pago','pagoent','cobranza','cheque','chequecobro','plazofijo','pfacred'].includes(f.tipo)||(f.tipo==='caja'&&f.moneda==='ARS'&&!TRASPASO.includes(f.sub));
+const CAMPOS=[['clienteId','cliente'],['moneda','moneda'],['monto','monto'],['precio','precio'],['com','comisión'],['tasa','tasa'],['meses','meses'],['dias','días'],['vto','vencimiento'],['sub','concepto'],['vend','vendedor'],['comV','comisión vendedor $'],['cuenta','cuenta corriente'],['cc','cara chica'],['medio','medio de pago'],['trf','transferencia $'],['nota','nota']];
 // qué cambió entre la versión anterior y la corregida; queda como motivo en el historial
 function cambios(a,b,cmap){
-  const sh=(k,v)=>k==='clienteId'||k==='vend'?(cmap[v]||{name:'—'}).name:v===true?'sí':v===''?'—':v;
+  const sh=(k,v)=>k==='medio'?(v||'efectivo'):k==='clienteId'||k==='vend'?(cmap[v]||{name:'—'}).name:v===true?'sí':v===''?'—':v;
   const out=[];
   CAMPOS.forEach(([k,l])=>{const x=a[k]||'',y=b[k]||'';if(String(x)!==String(y))out.push(l+': '+sh(k,x)+' → '+sh(k,y))});
+  if(sod(a.ts)!==sod(b.ts))out.push('fecha: '+ddmm(a.ts)+' → '+ddmm(b.ts));
   if((a.chequeId||'')!==(b.chequeId||''))out.push('cheque');
   if(JSON.stringify(imputs(a))!==JSON.stringify(imputs(b)))out.push('imputación');
   return out;
 }
 
 class Component extends DCLogic {
-  state=(()=>{const d=load();return Object.assign(d,{view:'resumen',modal:false,form:blankForm(),filtro:'todos',q:'',selClient:'c1',newClient:'',arqIn:{},rateDraft:null,ccDraft:null,month:mkey(Date.now()),toast:'',saveErr:false,verArch:false,monedaSel:null,vendSel:null,soloPend:false,inicio:null})})();
+  state=(()=>{const d=load();return Object.assign(d,{view:'resumen',modal:false,form:blankForm(),filtro:'todos',q:'',selClient:'c1',cliOpen:false,newClient:'',cliQ:'',arqIn:{},rateDraft:null,ccDraft:null,month:mkey(Date.now()),toast:'',saveErr:false,verArch:false,monedaSel:null,vendSel:null,soloPend:false,inicio:null})})();
   componentDidMount(){
     try{this.saved=localStorage.getItem(KEY)}catch(e){}
     this.key=e=>{
       const tag=(e.target.tagName||'').toLowerCase();
-      if(e.key==='Escape'){if(this.state.modal||this.state.monedaSel||this.state.vendSel||this.state.inicio)this.setState({modal:false,monedaSel:null,vendSel:null,inicio:null});return}
+      if(e.key==='Escape'){if(this.state.modal||this.state.monedaSel||this.state.vendSel||this.state.cliOpen||this.state.inicio)this.setState({modal:false,monedaSel:null,vendSel:null,cliOpen:false,inicio:null});return}
       if(this.state.inicio||tag==='input'||tag==='select'||tag==='textarea'||e.metaKey||e.ctrlKey||e.altKey)return;
       if(e.key==='n'||e.key==='N'){e.preventDefault();this.openOp()}
-      const i=parseInt(e.key,10);if(i>=1&&i<=7)this.setState({view:NAV[i-1][0],modal:false,monedaSel:null,vendSel:null});
+      const i=parseInt(e.key,10);if(i>=1&&i<=NAV.length)this.setState({view:NAV[i-1][0],modal:false,monedaSel:null,vendSel:null,cliOpen:false});
     };
     // otra pestaña guardó: tomar sus datos en vez de pisarlos
     this.onStorage=e=>{
@@ -1030,7 +1228,7 @@ class Component extends DCLogic {
     catch(e){if(!this.state.saveErr)this.setState({saveErr:true})}
   }
   flash(t){this.setState({toast:t});clearTimeout(this.tt);this.tt=setTimeout(()=>this.setState({toast:''}),2600)}
-  openOp(o={}){const f=blankForm(o);if(f.tipo==='caja'&&!o.moneda)f.moneda='ARS';this.setState({modal:true,quickClient:false,monedaSel:null,vendSel:null,form:f})}
+  openOp(o={}){const f=blankForm(o);if(f.tipo==='caja'&&!o.moneda)f.moneda='ARS';this.setState({modal:true,quickClient:false,monedaSel:null,vendSel:null,cliOpen:false,form:f})}
   rateFor(f){const o=f.editId&&this.state.txs.find(t=>t.id===f.editId);return o&&isFx(o.tipo)&&o.moneda===f.moneda?{c:o.refC,v:o.refV}:this.state.rates[f.moneda]}
   defPrecio(f,r=this.state.rates[f.moneda]){if(!r)return 0;return f.tipo==='compra'?Math.round(r.c*(f.cc&&f.moneda==='USD'?1-this.state.ccDesc/100:1)*100)/100:r.v}
   build(f,D){
@@ -1038,7 +1236,19 @@ class Component extends DCLogic {
     if(b.tx){
       b.warn=b.warn||[];
       if(f.editId)b.tx.reemplazaA=f.editId;
-      const e=eff(b.tx);for(const k in e){const nv=(D.caja[k]||0)+e[k];if(e[k]<0&&nv<-0.5)b.warn.push('La caja '+k+' quedaría en '+money(nv,k))}
+      // solo se guarda el medio cuando es transferencia: lo que no lo tiene es efectivo (datos viejos incluidos)
+      const renov=f.tipo==='pfacred'&&f.pfRenov;
+      if(usaMedio(f)&&f.mixto&&MIXTO_TIPOS.includes(f.tipo)&&!renov){
+        const tot=Math.abs(eff(b.tx).ARS||0),ef=num(f.mixEf),tr=num(f.mixTr);
+        if(ef<0||tr<0)return {err:'Los montos no pueden ser negativos'};
+        if(Math.abs(ef+tr-tot)>0.5)return {err:'Efectivo + transferencia ('+money(ef+tr)+') tiene que dar '+money(tot)};
+        if(tr>=0.5&&ef>=0.5){b.tx.medio='mixto';b.tx.trf=tr}else if(tr>=0.5)b.tx.medio='transferencia';
+      }
+      else if(usaMedio(f)&&f.medio==='transferencia')b.tx.medio='transferencia';
+      // al renovar, el plazo fijo nuevo sale de la misma caja donde se acreditó
+      (b.extra||[]).forEach(x=>{if(b.tx.medio==='transferencia')x.medio='transferencia'});
+      const e={};[b.tx].concat(b.extra||[]).forEach(t=>{const x=eff(t);for(const k in x)e[k]=(e[k]||0)+x[k]});
+      for(const k in e){const nv=(D.caja[k]||0)+e[k];if(e[k]<0&&nv<-0.5)b.warn.push('La caja '+cl(k)+' quedaría en '+money(nv,k))}
     }
     return b;
   }
@@ -1051,6 +1261,22 @@ class Component extends DCLogic {
       if(!ch)return {err:'Elegí un cheque en cartera'};
       return {tx:Object.assign(b,{clienteId:ch.clienteId,moneda:'ARS',monto:ch.monto,ars:ch.monto,chequeId:ch.id})};
     }
+    // acreditar un plazo fijo: vuelve capital + interés. Al renovar se arma además un plazo fijo nuevo
+    if(f.tipo==='pfacred'){
+      const pf=D.byId[f.pfId];
+      if(!pf||pf.tipo!=='plazofijo'||pf.anulada)return {err:'No se encontró el plazo fijo'};
+      if(D.pfAcred[pf.id])return {err:'Ese plazo fijo ya fue acreditado'};
+      const fe=fechaOp(f.fecha,now);if(fe.err)return fe;
+      if(sod(fe.ts)<sod(pf.ts))return {err:'La fecha no puede ser anterior al plazo fijo ('+ddmm(pf.ts)+')'};
+      const tx=Object.assign(b,{ts:fe.ts,clienteId:'',moneda:'ARS',monto:pf.total,ars:pf.total,gan:pf.gan,pfId:pf.id});
+      if(!f.pfRenov)return {tx};
+      const nm=num(f.pfNuevo);if(!(nm>0))return {err:'Ingresá el monto del nuevo plazo fijo'};
+      const te=tasaErr(f.tasa,'el interés anual');if(te)return {err:te};
+      const t=num(f.tasa),m=Math.max(1,num(f.meses)),total=nm*(1+t/100*m/12);
+      const nx={id:'t'+(Date.now()+1),ts:fe.ts+1,tipo:'plazofijo',clienteId:'',nota:f.nota,moneda:'ARS',monto:nm,ars:nm,tasa:t,meses:m,total,gan:total-nm,vence:fe.ts+1+m*30*DAY,renueva:pf.id};
+      tx.reinv=nm;
+      return {tx,extra:[nx]};
+    }
     if(!(n>0))return {err:'Ingresá un monto'};
     if(!NOCLI.includes(f.tipo)&&!f.clienteId)return {err:'Elegí un cliente'};
     if(isFx(f.tipo)){
@@ -1060,11 +1286,9 @@ class Component extends DCLogic {
       const vend=(S.vendedores||[]).some(v=>v.id===f.vend)?f.vend:'';
       if(vend){
         tx.vend=vend;
-        if(f.moneda==='USD'){tx.comPts=puntosVend(f.tipo,precio,ref);tx.comV=n*tx.comPts}
-        else if(f.moneda==='USDT'){
-          if(f.comPct!==''&&num(f.comPct)<0)return {err:'La comisión no puede ser negativa'};
-          tx.comPct=f.comPct===''?PCT_USDT:num(f.comPct);tx.comV=tx.ars*tx.comPct/100;
-        }
+        if(f.comVend==='')return {err:'Ingresá la comisión del vendedor en pesos'};
+        if(num(f.comVend)<0)return {err:'La comisión no puede ser negativa'};
+        tx.comV=num(f.comVend);
       }
       return {warn,tx};
     }
@@ -1075,14 +1299,30 @@ class Component extends DCLogic {
     }
     if(f.tipo==='prestamo'){
       const te=tasaErr(f.tasa,'el interés');if(te)return {err:te};
+      // plazo en días (préstamos cortos): la tasa es diaria
+      if(f.plazoU==='dias'){
+        const d=Math.round(num(f.dias)),t=num(f.tasa);
+        if(!(d>0))return {err:'Ingresá a cuántos días es el plazo'};
+        const total=n*(1+t/100*d);
+        return {tx:Object.assign(b,{moneda:'ARS',monto:n,ars:n,tasa:t,meses:d/30,dias:d,total,gan:total-n,vence:now+d*DAY})};
+      }
       const t=num(f.tasa),m=Math.max(1,num(f.meses)),total=n*(1+t/100*m);
       return {tx:Object.assign(b,{moneda:'ARS',monto:n,ars:n,tasa:t,meses:m,total,gan:total-n,vence:now+m*30*DAY})};
+    }
+    // plazo fijo: la tasa es anual (TNA); el interés se reconoce al acreditar
+    if(f.tipo==='plazofijo'){
+      const te=tasaErr(f.tasa,'el interés anual');if(te)return {err:te};
+      const fe=fechaOp(f.fecha,now);if(fe.err)return fe;
+      const t=num(f.tasa),m=Math.max(1,num(f.meses)),total=n*(1+t/100*m/12);
+      const tx=Object.assign(b,{ts:fe.ts,clienteId:'',moneda:'ARS',monto:n,ars:n,tasa:t,meses:m,total,gan:total-n,vence:fe.ts+m*30*DAY});
+      if(orig&&orig.renueva)tx.renueva=orig.renueva;
+      return {tx};
     }
     if(f.tipo==='cobranza'){const c=num(f.com);return {tx:Object.assign(b,{moneda:'ARS',monto:n,ars:n,com:c,gan:n*c/100})}}
     if(f.tipo==='pago'){return {tx:Object.assign(b,{moneda:'ARS',monto:n,ars:n,imput:autoImput(n,f.clienteId,D,f.loanId)})}}
     if(f.tipo==='pagoent'){return {tx:Object.assign(b,{moneda:'ARS',monto:n,ars:n})}}
     if(f.tipo==='caja'){
-      const m=ALL.includes(f.moneda)?f.moneda:'ARS',sub=SL[f.sub]?f.sub:'gasto';
+      const sub=SL[f.sub]?f.sub:'gasto',m=TRASPASO.includes(sub)?'ARS':ALL.includes(f.moneda)?f.moneda:'ARS';
       if(sub==='comision'){if(!(S.vendedores||[]).some(v=>v.id===f.vend))return {err:'Elegí el vendedor'};b.vend=f.vend}
       return {tx:Object.assign(b,{clienteId:'',moneda:m,monto:n,sub,ars:n*(m==='ARS'?1:orig&&orig.tipo==='caja'&&orig.moneda===m?orig.ars/orig.monto:S.rates[m].c)})};
     }
@@ -1091,9 +1331,13 @@ class Component extends DCLogic {
   bloqueo(tx,D){
     if(tx.tipo==='prestamo'&&D.act.some(t=>imputs(t).some(i=>i.loanId===tx.id)))return 'Primero anulá los pagos imputados a este préstamo';
     if(tx.tipo==='cheque'&&D.chqDone[tx.id])return 'Primero anulá el cobro o rechazo de este cheque';
+    if(tx.tipo==='plazofijo'&&D.pfAcred[tx.id])return 'Primero anulá la acreditación de este plazo fijo';
+    if(tx.tipo==='pfacred'&&D.act.some(t=>t.tipo==='plazofijo'&&t.renueva===tx.pfId))return 'Primero anulá el plazo fijo que salió de esta renovación';
     return '';
   }
   editar(tx,D){
+    if(tx.tipo==='plazofijo'&&tx.renueva){this.flash('Es una renovación: para cambiarla, anulá este plazo fijo y su acreditación y volvé a renovar');return}
+    if(tx.tipo==='pfacred'){this.flash('Para corregir una acreditación, anulala y volvé a cargarla');return}
     const m=this.bloqueo(tx,D);if(m){this.flash(m);return}
     this.setState({modal:true,quickClient:false,form:blankForm(txToForm(tx))});
   }
@@ -1112,14 +1356,15 @@ class Component extends DCLogic {
     const cliGan={},cliOps={};
     act.forEach(tx=>{cliGan[tx.clienteId]=(cliGan[tx.clienteId]||0)+G(tx);cliOps[tx.clienteId]=(cliOps[tx.clienteId]||0)+1});
     const vmap=Object.fromEntries((S.vendedores||[]).map(v=>[v.id,v])),vname=id=>(vmap[id]||{name:''}).name;
-    const cname=tx=>tx.tipo==='caja'?(SL[tx.sub]||{l:'Caja'}).l+(tx.vend?' · '+vname(tx.vend):''):(cmap[tx.clienteId]||{name:'—'}).name;
+    const pfNom=pf=>'Plazo fijo'+(pf&&pf.nota?' · '+pf.nota:'');
+    const cname=tx=>tx.tipo==='plazofijo'?pfNom(tx):tx.tipo==='pfacred'?pfNom(byId[tx.pfId]):tx.tipo==='caja'?(SL[tx.sub]||{l:'Caja'}).l+(tx.vend?' · '+vname(tx.vend):''):(cmap[tx.clienteId]||{name:'—'}).name;
     const row=tx=>{
       const t=TL[tx.tipo]||{l:tx.tipo,c:'#9aa1aa'},fx=isFx(tx.tipo),an=!!tx.anulada,gv=an?0:gan(tx,D)||resCaja(tx),cv=an?0:ccEff(tx),ed=an&&!!tx.anulada.reemplazadaPor;
       return {id:tx.id,hora:hhmm(tx.ts),fecha:ddmm(tx.ts),tipoL:t.s||t.l,tipoColor:t.c,cliente:cname(tx),
-        monto:money(tx.tipo==='caja'?((SL[tx.sub]||{s:1}).s)*tx.monto:tx.monto,tx.moneda),
+        monto:money(tx.tipo==='caja'?signoCaja(tx):tx.monto,tx.moneda),
         precio:fx?fmt2(tx.precio):tx.tipo==='cheque'?fmt2(tx.desc??tx.tasa)+'%':tx.tasa!=null?tx.tasa+'%':tx.com?tx.com+'%':'',
         ars:money(tx.ars),gan:gv?money(gv):'',ganColor:gv<0?'#ef6b5e':'#4cc38a',
-        tag:an?(ed?'EDITADA':'ANULADA'):tx.cuenta?'CTA CTE':tx.cc?'CARA CHICA':tx.reemplazaA?'CORREGIDA':'',tagColor:an&&!ed?'#ef6b5e':'#f2b544',
+        tag:an?(ed?'EDITADA':'ANULADA'):[tx.cuenta?'CTA CTE':tx.cc?'CARA CHICA':tx.reemplazaA?'CORREGIDA':'',tx.medio==='mixto'?'EFECT. + TRANSF.':esTrf(tx)?'TRANSF.':''].filter(Boolean).join(' · '),tagColor:an&&!ed?'#ef6b5e':'#f2b544',
         op:an?'.45':'1',deco:an?'line-through':'none',activa:!an,
         tip:an?(ed?'Editada el ':'Anulada el ')+ddmm(tx.anulada.ts)+' '+hhmm(tx.anulada.ts)+(tx.anulada.motivo?' · '+tx.anulada.motivo:''):(tx.nota||''),
         cc:cv?money(cv):'',ccColor:cv>0?'#ef6b5e':'#4cc38a',
@@ -1133,10 +1378,22 @@ class Component extends DCLogic {
     const leDebemos=-Object.values(saldo).filter(v=>v<0).reduce((a,v)=>a+v,0);
     const volHoy=hoy.filter(t=>isFx(t.tipo)).reduce((a,t)=>a+t.ars,0);
     const go=v=>()=>this.setState({view:v});
+    // plazos fijos: abiertos primero (el que vence antes arriba), después los acreditados más recientes
+    const pfAbiertos=D.pfs.filter(p=>!p.acred).sort((a,b)=>a.tx.vence-b.tx.vence),pfCerrados=D.pfs.filter(p=>p.acred).sort((a,b)=>b.acred.ts-a.acred.ts).slice(0,20);
+    const pfOpen=(pf,renov)=>this.openOp(Object.assign({tipo:'pfacred',pfId:pf.id,medio:esTrf(pf)?'transferencia':'efectivo',nota:pf.nota||''},renov?{pfRenov:true,pfNuevo:aStr(Math.round(pf.total*100)/100),tasa:aStr(pf.tasa),meses:aStr(pf.meses)}:{}));
+    const pfRows=pfAbiertos.concat(pfCerrados).map(({tx:t,acred})=>{
+      const dias=Math.ceil((t.vence-now)/DAY),venc=dias<=0,renovado=acred&&D.act.some(x=>x.tipo==='plazofijo'&&x.renueva===t.id);
+      return {donde:t.nota||'Sin nota',desde:ddmm(t.ts),capital:money(t.monto),tasa:fmt2(t.tasa)+'% TNA × '+fmt2(t.meses)+' m',gan:money(t.gan),total:money(t.total),
+        estado:acred?(renovado?'Renovado ':'Acreditado ')+ddmm(acred.ts):venc?(dias===0?'Vence hoy':'Vencido hace '+Math.abs(dias)+' d'):'Vence en '+dias+' d',
+        estadoColor:acred?'#5f6670':venc?'#f2b544':dias<=7?'#f2b544':'#9aa1aa',abierto:!acred,op:acred?'.6':'1',
+        acreditar:()=>pfOpen(t,false),renovar:()=>pfOpen(t,true)};
+    });
+    const pfCap=pfAbiertos.reduce((a,p)=>a+p.tx.monto,0),pfInt=pfAbiertos.reduce((a,p)=>a+p.tx.gan,0),pfVenc=pfAbiertos.filter(p=>p.tx.vence<=now).length;
+    const pfKpis=[{l:'CAPITAL EN PLAZOS FIJOS',v:money(pfCap),color:'#e8eaed'},{l:'INTERÉS A COBRAR',v:money(pfInt),color:'#4cc38a'},{l:'VENCIDOS SIN ACREDITAR',v:String(pfVenc),color:pfVenc?'#f2b544':'#e8eaed'}];
     const loans=D.loans.map(({tx:t,pg,rest})=>{
       const venc=now>t.vence,dias=Math.ceil((t.vence-now)/DAY),open=rest>0.5;
       const estado=!open?'Cancelado':venc?'Vencido hace '+Math.abs(dias)+' d':'Vence en '+dias+' d';
-      return {id:t.id,clienteId:t.clienteId,rest,abierto:open,cliente:cmap[t.clienteId]?.name||'—',capital:money(t.monto),tasa:t.tasa+'% × '+t.meses,total:money(t.total),pagado:money(pg),restante:money(rest),
+      return {id:t.id,clienteId:t.clienteId,rest,abierto:open,cliente:cmap[t.clienteId]?.name||'—',capital:money(t.monto),tasa:t.dias?t.tasa+'% diario × '+t.dias+' d':t.tasa+'% × '+t.meses,total:money(t.total),pagado:money(pg),restante:money(rest),
         estado,estadoColor:!open?'#5f6670':venc?'#ef6b5e':dias<=7?'#f2b544':'#9aa1aa',vence:t.vence,
         pago:()=>this.openOp({tipo:'pago',clienteId:t.clienteId,loanId:t.id,monto:String(Math.round(rest))})};
     }).sort((a,b)=>(b.abierto-a.abierto)||(a.vence-b.vence));
@@ -1145,42 +1402,48 @@ class Component extends DCLogic {
     const title=NAV.find(n=>n[0]===S.view)[1];
     const clock=['dom','lun','mar','mié','jue','vie','sáb'][d.getDay()]+' '+d.getDate()+' '+MES[d.getMonth()].slice(0,3)+' · '+hhmm(now);
     const rateRows=CUR.map(m=>({m,c:fmt2(S.rates[m].c),v:fmt2(S.rates[m].v),spread:fmt2(S.rates[m].v-S.rates[m].c)}));
-    const totalEquiv=caja.ARS+CUR.reduce((a,m)=>a+caja[m]*S.rates[m].c,0);
+    const totalEquiv=caja.ARS+caja.ARST+CUR.reduce((a,m)=>a+caja[m]*S.rates[m].c,0);
     // operaciones
     const q=S.q.trim().toLowerCase();
-    const opList=desc.filter(t=>!t.anulada&&(S.filtro==='todos'||t.tipo===S.filtro)&&(!q||(cname(t)+' '+(t.nota||'')).toLowerCase().includes(q)));
+    const opList=desc.filter(t=>!t.anulada&&(S.filtro==='todos'||t.tipo===S.filtro||(S.filtro==='plazofijo'&&t.tipo==='pfacred'))&&(!q||(cname(t)+' '+(t.nota||'')).toLowerCase().includes(q)));
     const filtros=[{k:'todos',l:'Todas'}].concat(TIPOS).map(t=>{const a=S.filtro===t.k;return {l:t.l,bg:a?'#262b31':'transparent',bd:a?'#3a4048':'#262b31',fg:a?'#e8eaed':'#9aa1aa',go:()=>this.setState({filtro:t.k})}});
     // clientes
     const sel=cmap[S.selClient]?S.selClient:(S.clients.find(c=>!c.archivado)||S.clients[0]||{id:''}).id;const sc=cmap[sel]||{id:'',name:'Sin clientes'};
     const sv=saldo[sel]||0;
-    const clientRows=S.clients.filter(c=>!c.archivado||S.verArch||c.id===sel).map(c=>{const v=saldo[c.id]||0;return {name:c.name+(c.archivado?' (archivado)':''),saldo:v?money(v):'—',color:v>0?'#ef6b5e':v<0?'#4cc38a':'#5f6670',bg:c.id===sel?'#1d2126':'transparent',go:()=>this.setState({selClient:c.id})}});
+    // buscador: sin distinguir mayúsculas ni tildes; mientras se busca también aparecen los archivados
+    const norm=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().trim();
+    const cq=norm(S.cliQ);
+    // al elegir un cliente se abre su historial en una ventana lateral
+    const goCli=id=>this.setState({selClient:id,cliOpen:true});
+    const cliList=(cq?S.clients.filter(c=>norm(c.name).includes(cq)):S.clients.filter(c=>!c.archivado||S.verArch||c.id===sel)).slice().sort((a,b)=>a.name.localeCompare(b.name,'es'));
+    const clientRows=cliList.map(c=>{const v=saldo[c.id]||0;return {name:c.name+(c.archivado?' (archivado)':''),saldo:v?money(v):'—',color:v>0?'#ef6b5e':v<0?'#4cc38a':'#5f6670',bg:c.id===sel?'#1d2126':'transparent',go:()=>goCli(c.id)}});
     const cliTx=sel?desc.filter(t=>!t.anulada&&t.clienteId===sel):[];
     const setCli=(id,o)=>this.setState(s=>({clients:s.clients.map(c=>c.id===id?Object.assign({},c,o):c)}));
     const nArch=S.clients.filter(c=>c.archivado).length,hasOps=S.txs.some(t=>t.clienteId===sel),arch=!!sc.archivado,fijo=!sel;
     const renameCli=()=>{const n=window.prompt('Nombre del cliente:',sc.name);if(n===null)return;const t=n.trim();if(!t){this.flash('El nombre no puede quedar vacío');return}if(t===sc.name)return;setCli(sel,{name:t});this.flash('Nombre actualizado')};
     // solo sin operaciones (cuentan las anuladas): si no, el historial quedaría sin nombre
-    const delCli=()=>{if(!window.confirm('¿Eliminar a '+sc.name+'? No se puede deshacer.'))return;this.setState(s=>({clients:s.clients.filter(c=>c.id!==sel)}));this.flash('Cliente eliminado')};
+    const delCli=()=>{if(!window.confirm('¿Eliminar a '+sc.name+'? No se puede deshacer.'))return;this.setState(s=>({clients:s.clients.filter(c=>c.id!==sel),cliOpen:false}));this.flash('Cliente eliminado')};
     const archCli=()=>{
       if(Math.abs(sv)>0.5){this.flash('No se puede archivar: '+(sv>0?'te debe ':'le debés ')+money(Math.abs(sv)));return}
       if(D.loans.some(l=>l.rest>0.5&&l.tx.clienteId===sel)){this.flash('No se puede archivar: tiene préstamos abiertos');return}
       if(cartera.some(c=>c.clienteId===sel)){this.flash('No se puede archivar: tiene cheques en cartera');return}
       setCli(sel,{archivado:true});this.flash('Cliente archivado');
     };
-    const addClient=()=>{const n=S.newClient.trim();if(!n){this.flash('Escribí el nombre del cliente');return}const id='c'+Date.now();this.setState(s=>({clients:s.clients.concat({id,name:n}),newClient:'',selClient:id,quickClient:false,form:s.modal?Object.assign({},s.form,{clienteId:id}):s.form}));this.flash('Cliente agregado: '+n)};
+    const addClient=()=>{const n=S.newClient.trim();if(!n){this.flash('Escribí el nombre del cliente');return}const id='c'+Date.now();this.setState(s=>({clients:s.clients.concat({id,name:n}),newClient:'',selClient:id,cliOpen:!s.modal,quickClient:false,form:s.modal?Object.assign({},s.form,{clienteId:id}):s.form}));this.flash('Cliente agregado: '+n)};
     // cuentas
-    const ctaRows=S.clients.filter(c=>Math.abs(saldo[c.id]||0)>0.5).sort((a,b)=>saldo[b.id]-saldo[a.id]).map(c=>{const v=saldo[c.id];return {name:c.name,l:v>0?'Te debe':'Le debés',pagoL:v>0?'Registrar cobro':'Pagarle',saldo:money(Math.abs(v)),color:v>0?'#ef6b5e':'#4cc38a',go:()=>this.setState({view:'clientes',selClient:c.id}),pago:()=>this.openOp(v>0?{tipo:'pago',clienteId:c.id,monto:String(Math.round(v))}:{tipo:'pagoent',clienteId:c.id,monto:String(Math.round(-v))})}});
+    const ctaRows=S.clients.filter(c=>Math.abs(saldo[c.id]||0)>0.5).sort((a,b)=>saldo[b.id]-saldo[a.id]).map(c=>{const v=saldo[c.id];return {name:c.name,l:v>0?'Te debe':'Le debés',pagoL:v>0?'Registrar cobro':'Pagarle',saldo:money(Math.abs(v)),color:v>0?'#ef6b5e':'#4cc38a',go:()=>this.setState({view:'clientes',selClient:c.id,cliOpen:true}),pago:()=>this.openOp(v>0?{tipo:'pago',clienteId:c.id,monto:String(Math.round(v))}:{tipo:'pagoent',clienteId:c.id,monto:String(Math.round(-v))})}});
     const vencido=loans.filter(l=>l.abierto&&l.vence<now).reduce((a,l)=>a+l.rest,0);
     // caja
-    const arqRows=ALL.map(m=>{const raw=S.arqIn[m]??'';const dif=raw===''?null:num(raw)-caja[m];return {m,sis:money(caja[m],m),val:raw,set:e=>{const v=fmtIn(e.target.value);this.setState(s=>({arqIn:Object.assign({},s.arqIn,{[m]:v})}))},dif:dif==null?'—':Math.abs(dif)<0.5?'OK':(dif>0?'+':'')+money(dif,m),difColor:dif==null?'#5f6670':Math.abs(dif)<0.5?'#4cc38a':'#ef6b5e'}});
+    const arqRows=CAJAS.map(m=>{const raw=S.arqIn[m]??'';const dif=raw===''?null:num(raw)-caja[m];return {m:cl(m),sis:money(caja[m],m),val:raw,set:e=>{const v=fmtIn(e.target.value);this.setState(s=>({arqIn:Object.assign({},s.arqIn,{[m]:v})}))},dif:dif==null?'—':Math.abs(dif)<0.5?'OK':(dif>0?'+':'')+money(dif,m),difColor:dif==null?'#5f6670':Math.abs(dif)<0.5?'#4cc38a':'#ef6b5e'}});
     const saveArqueo=adj=>()=>{
-      const rows=ALL.filter(m=>(S.arqIn[m]??'')!=='').map(m=>({m,dif:num(S.arqIn[m])-caja[m]}));
+      const rows=CAJAS.filter(m=>(S.arqIn[m]??'')!=='').map(m=>({m,dif:num(S.arqIn[m])-caja[m]}));
       if(!rows.length){this.flash('Cargá al menos una moneda contada');return}
       const ts=Date.now();
-      const ajustes=adj?rows.filter(r=>Math.abs(r.dif)>=0.5).map((r,i)=>({id:'t'+ts+'a'+i,ts,tipo:'caja',clienteId:'',moneda:r.m,monto:Math.abs(r.dif),sub:r.dif>0?'ajmas':'ajmenos',ars:Math.abs(r.dif)*(r.m==='ARS'?1:S.rates[r.m].c),nota:'Ajuste por arqueo'})):[];
+      const ajustes=adj?rows.filter(r=>Math.abs(r.dif)>=0.5).map((r,i)=>Object.assign({id:'t'+ts+'a'+i,ts,tipo:'caja',clienteId:'',moneda:r.m==='ARST'?'ARS':r.m,monto:Math.abs(r.dif),sub:r.dif>0?'ajmas':'ajmenos',ars:Math.abs(r.dif)*(r.m==='ARS'||r.m==='ARST'?1:S.rates[r.m].c),nota:'Ajuste por arqueo'},r.m==='ARST'?{medio:'transferencia'}:{})):[];
       this.setState(s=>({arqueos:[{ts,rows,ajustado:ajustes.length>0}].concat(s.arqueos),arqIn:{},txs:s.txs.concat(ajustes)}));
       this.flash(ajustes.length?'Arqueo guardado y caja ajustada':'Arqueo guardado');
     };
-    const arqHist=S.arqueos.map(a=>{const bad=a.rows.filter(r=>Math.abs(r.dif)>=0.5);return {t:ddmm(a.ts)+' '+hhmm(a.ts)+(a.ajustado?' · ajustado':''),txt:bad.length?bad.map(r=>r.m+' '+(r.dif>0?'+':'')+money(r.dif,r.m)).join(' · '):a.rows.map(r=>r.m).join(', ')+' sin diferencias',color:bad.length?'#ef6b5e':'#4cc38a'}});
+    const arqHist=S.arqueos.map(a=>{const bad=a.rows.filter(r=>Math.abs(r.dif)>=0.5);return {t:ddmm(a.ts)+' '+hhmm(a.ts)+(a.ajustado?' · ajustado':''),txt:bad.length?bad.map(r=>cl(r.m)+' '+(r.dif>0?'+':'')+money(r.dif,r.m)).join(' · '):a.rows.map(r=>cl(r.m)).join(', ')+' sin diferencias',color:bad.length?'#ef6b5e':'#4cc38a'}});
     const cartRows=cartera.slice().sort((a,b)=>(vtoTs(a.vto)||9e15)-(vtoTs(b.vto)||9e15)).map(c=>{
       const vt=vtoTs(c.vto),viejo=vt&&vt<now-30*DAY;
       return {cliente:cmap[c.clienteId]?.name||'—',monto:money(c.monto),vto:vt?ddmm(vt):'sin fecha',
@@ -1228,7 +1491,7 @@ class Component extends DCLogic {
       const tp=TL[t.tipo]||{l:t.tipo,c:'#9aa1aa'};
       return {fecha:ddmm(t.ts),hora:hhmm(t.ts),tipoL:tp.l,tipoColor:tp.c,detalle:cname(t),nota:t.nota||'',mov:(v>0?'+':'')+money(v,mSel),movColor:v>0?'#4cc38a':'#ef6b5e',saldo:money(sM,mSel),saldoColor:sM<0?'#ef6b5e':'#e8eaed'};
     }):[];
-    const mov={abierto:!!mSel,m:mSel||'',ini:money(iniM,mSel||'ARS'),ing:'+'+money(ingM,mSel||'ARS'),egr:money(egrM,mSel||'ARS'),saldo:money(sM,mSel||'ARS'),rows:movRows,vacio:!movRows.length,cerrar:()=>this.setState({monedaSel:null})};
+    const mov={abierto:!!mSel,m:mSel?NOMBRE[mSel]+' ('+cl(mSel)+')':'',ini:money(iniM,mSel||'ARS'),ing:'+'+money(ingM,mSel||'ARS'),egr:money(egrM,mSel||'ARS'),saldo:money(sM,mSel||'ARS'),rows:movRows,vacio:!movRows.length,cerrar:()=>this.setState({monedaSel:null})};
     // cotizaciones
     const dr=S.rateDraft||Object.fromEntries(CUR.map(m=>[m,{c:aStr(S.rates[m].c),v:aStr(S.rates[m].v)}]));
     const setDr=(m,k)=>e=>{const v=fmtIn(e.target.value);this.setState(s=>{const cur=s.rateDraft||Object.fromEntries(CUR.map(x=>[x,{c:aStr(s.rates[x].c),v:aStr(s.rates[x].v)}]));return {rateDraft:Object.assign({},cur,{[m]:Object.assign({},cur[m],{[k]:v})})}})};
@@ -1249,21 +1512,21 @@ class Component extends DCLogic {
     const bars=perDay.map((v,i)=>({h:(Math.max(0,v)/mx*100).toFixed(1)+'%',label:(i+1)%5===0||i===0?String(i+1):'',tip:(i+1)+'/'+mm+': '+money(v),color:isCurM&&i+1===d.getDate()?'#f2b544':v?'#4c5560':'#22262b'}));
     const rGan=rTx.reduce((a,t)=>a+G(t),0),rRes=rTx.reduce((a,t)=>a+resCaja(t),0);
     // el interés cobrado (pagos imputados) cuenta como ganancia de préstamos
-    const bucket=t=>t.tipo==='pago'?'prestamo':t.tipo;
-    const bt=TIPOS.filter(t=>['compra','venta','cheque','prestamo','cobranza'].includes(t.k)).map(t=>({l:t.k==='prestamo'?'Préstamo (interés cobrado)':t.l,color:t.c,val:rTx.filter(x=>bucket(x)===t.k).reduce((a,x)=>a+G(x),0)}));
+    const bucket=t=>t.tipo==='pago'?'prestamo':t.tipo==='pfacred'?'plazofijo':t.tipo;
+    const bt=TIPOS.filter(t=>['compra','venta','cheque','prestamo','cobranza','plazofijo'].includes(t.k)).map(t=>({l:t.k==='prestamo'?'Préstamo (interés cobrado)':t.k==='plazofijo'?'Plazo fijo (interés cobrado)':t.l,color:t.c,val:rTx.filter(x=>bucket(x)===t.k).reduce((a,x)=>a+G(x),0)}));
     const btMax=Math.max(1,...bt.map(b=>b.val));
     const byTipo=bt.map(b=>({l:b.l,color:b.color,v:money(b.val),pct:(Math.max(0,b.val)/btMax*100).toFixed(1)+'%'}));
     const volRows=CUR.map(m=>({m,c:money(rTx.filter(t=>t.tipo==='compra'&&t.moneda===m).reduce((a,t)=>a+t.monto,0),m),v:money(rTx.filter(t=>t.tipo==='venta'&&t.moneda===m).reduce((a,t)=>a+t.monto,0),m)}));
     const cg={};rTx.forEach(t=>{if(t.clienteId)cg[t.clienteId]=(cg[t.clienteId]||0)+G(t)});
     const topCli=Object.entries(cg).sort((a,b)=>b[1]-a[1]).slice(0,6).map(([id,v])=>({name:cmap[id]?.name||'—',v:money(v)}));
     const exportCsv=()=>{
-      const h=['fecha','hora','tipo','cliente','moneda','monto','precio_o_tasa','total_ars','ganancia','cuenta_corriente','estado','motivo_anulacion','nota','vendedor','comision_vendedor'];
-      const lines=[h.join(';')].concat(S.txs.map(t=>[new Date(t.ts).toLocaleDateString('es-AR'),hhmm(t.ts),(TL[t.tipo]||{l:t.tipo}).l,clean(cname(t)),t.moneda,t.tipo==='caja'?((SL[t.sub]||{s:1}).s)*t.monto:t.monto,isFx(t.tipo)?t.precio:t.tipo==='cheque'?(t.desc??t.tasa):(t.tasa??t.com??''),Math.round(t.ars),Math.round(t.anulada?0:gan(t,D)||resCaja(t)),!t.anulada&&ccEff(t)?Math.round(ccEff(t)):'',t.anulada?(t.anulada.reemplazadaPor?'editada':'anulada'):'activa',t.anulada?clean(t.anulada.motivo):'',clean(t.nota),clean(vname(t.vend)),t.comV?Math.round(t.comV):''].join(';')));
+      const h=['fecha','hora','tipo','cliente','moneda','monto','precio_o_tasa','total_ars','ganancia','cuenta_corriente','estado','motivo_anulacion','nota','vendedor','comision_vendedor','medio_pesos'];
+      const lines=[h.join(';')].concat(S.txs.map(t=>[new Date(t.ts).toLocaleDateString('es-AR'),hhmm(t.ts),(TL[t.tipo]||{l:t.tipo}).l,clean(cname(t)),t.moneda,t.tipo==='caja'?signoCaja(t):t.monto,isFx(t.tipo)?t.precio:t.tipo==='cheque'?(t.desc??t.tasa):(t.tasa??t.com??''),Math.round(t.ars),Math.round(t.anulada?0:gan(t,D)||resCaja(t)),!t.anulada&&ccEff(t)?Math.round(ccEff(t)):'',t.anulada?(t.anulada.reemplazadaPor?'editada':'anulada'):'activa',t.anulada?clean(t.anulada.motivo):'',clean(t.nota),clean(vname(t.vend)),t.comV?Math.round(t.comV):'',TRASPASO.includes(t.sub)?(t.sub==='deposito'?'efectivo → transferencia':'transferencia → efectivo'):(e=>e.ARS||e.ARST)(eff(t))?(t.medio==='mixto'?'efectivo '+Math.round(Math.abs(eff(t).ARS||0))+' + transferencia '+Math.round(Math.abs(eff(t).ARST||0)):medioL(t)):''].join(';')));
       const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+lines.join('\n')],{type:'text/csv'}));a.download='norbix-operaciones.csv';a.click();
     };
     // form
     const F=S.form,setF=o=>this.setState(s=>({form:Object.assign({},s.form,o)}));
-    const on={};['monto','precio','com','clienteId','tasa','meses','vto','loanId','chequeId','sub','vend','comPct','nota'].forEach(k=>on[k]=e=>setF({[k]:NUMF.includes(k)?fmtIn(e.target.value):e.target.value}));
+    const on={};['monto','precio','com','clienteId','tasa','meses','dias','plazoU','vto','loanId','chequeId','sub','vend','comVend','pfNuevo','fecha','nota'].forEach(k=>on[k]=e=>setF({[k]:NUMF.includes(k)?fmtIn(e.target.value):e.target.value}));
     on.moneda=e=>setF({moneda:e.target.value,precio:''});on.cc=e=>setF({cc:e.target.checked,precio:''});on.cuenta=e=>setF({cuenta:e.target.checked});
     const tipoBtns=TIPOS.map(t=>{const a=F.tipo===t.k;return {l:t.l,bg:a?'#262b31':'transparent',bd:a?t.c:'#262b31',fg:a?'#e8eaed':'#9aa1aa',go:()=>setF({tipo:t.k,precio:'',tasa:'',com:'',cuenta:false,loanId:'',chequeId:'',moneda:t.k==='caja'?'ARS':F.moneda==='ARS'?'USD':F.moneda})}});
     const Dx=S.modal&&F.editId?derive(Object.assign({},S,{txs:S.txs.filter(t=>t.id!==F.editId)})):D;
@@ -1271,6 +1534,9 @@ class Component extends DCLogic {
     const preview=[];
     if(built.tx){
       const tx=built.tx;
+      if(tx.tipo==='plazofijo')preview.push({l:'A cobrar al vencimiento',v:money(tx.total),color:'#e8eaed'},{l:'Vence',v:ddmm(tx.vence),color:'#e8eaed'},{l:'Interés por mes ≈',v:money(tx.monto*tx.tasa/100/12),color:'#e8eaed'},{l:'Interés total (se reconoce al acreditar)',v:money(tx.gan),color:'#4cc38a'});
+      if(tx.tipo==='pfacred'){preview.push({l:tx.reinv!=null?'Capital + interés al vencer':'Se acredita',v:money(tx.monto),color:'#e8eaed'},{l:'Interés ganado',v:money(tx.gan),color:'#4cc38a'});
+        const nx=(built.extra||[])[0];if(nx)preview.push({l:'Nuevo plazo fijo',v:money(nx.monto)+' · vence '+ddmm(nx.vence),color:'#e8eaed'},{l:'Interés del nuevo',v:money(nx.gan)+' (≈ '+money(nx.monto*nx.tasa/100/12)+' por mes)',color:'#e8eaed'})}
       if(tx.tipo==='prestamo')preview.push({l:'A devolver',v:money(tx.total),color:'#e8eaed'},{l:'Vence',v:ddmm(tx.vence),color:'#e8eaed'},{l:'Interés (se reconoce al cobrar)',v:money(tx.gan),color:'#4cc38a'});
       else if(tx.tipo==='cheque'){preview.push({l:'Le pagás',v:money(tx.ars),color:'#e8eaed'});if(tx.dias)preview.push({l:'Descuento',v:fmt2(tx.desc)+'% · '+tx.dias+' días',color:'#e8eaed'})}
       else if(isFx(tx.tipo)){preview.push({l:'Total ARS',v:money(tx.ars),color:'#e8eaed'});if(comArs(tx))preview.push({l:tx.tipo==='compra'?'Le pagás (menos comisión)':'Te paga (más comisión)',v:money(netoArs(tx)),color:'#e8eaed'})}
@@ -1278,19 +1544,38 @@ class Component extends DCLogic {
       if(isFx(tx.tipo)){
         const Dp=derive(Object.assign({},S,{txs:Dx.act.concat(tx)})),g=gan(tx,Dp),cp=tx.tipo==='compra';
         preview.push({l:'Costo promedio '+tx.moneda+(cp?' queda en':''),v:fmt2(cp?Dp.pos[tx.moneda].avg:Dp.fxInfo[tx.id].costo/tx.monto),color:'#e8eaed'});
-        if(tx.vend)preview.push({l:'Comisión '+vname(tx.vend),v:tx.comPts!=null?money(tx.comV)+' ('+fmt2(tx.comPts)+' pts × '+fmt2(tx.monto)+')':tx.comPct!=null?money(tx.comV)+' ('+fmt2(tx.comPct)+'% ≈ '+fmt2(tx.monto*tx.comPct/100)+' '+tx.moneda+')':'sin comisión en '+tx.moneda,color:'#e8eaed'});
+        if(tx.vend)preview.push({l:'Comisión '+vname(tx.vend),v:money(tx.comV||0),color:'#e8eaed'});
         if(!cp||g)preview.push({l:cp?(tx.comV?'Resultado (comisión del vendedor)':'Ganancia (comisión)'):tx.comV?'Ganancia (neta de comisión)':'Ganancia',v:money(g),color:g<0?'#ef6b5e':'#4cc38a'});
       }
       if(tx.tipo==='cheque'||tx.tipo==='cobranza'){const g=G(tx);preview.push({l:'Ganancia',v:money(g),color:g<0?'#ef6b5e':'#4cc38a'})}
       if(tx.tipo==='pago'){const im=tx.imput||[];preview.push({l:'Imputa a préstamos',v:im.length?im.map(i=>money(i.monto)).join(' + '):'no, solo cuenta corriente',color:'#e8eaed'});if(im.length)preview.push({l:'Interés cobrado',v:money(G(tx)),color:'#4cc38a'})}
       if(tx.tipo==='caja'){const rc=resCaja(tx);if(rc)preview.push({l:'Impacto en resultado',v:money(rc),color:rc<0?'#ef6b5e':'#4cc38a'})}
-      const e=eff(tx);preview.push({l:'Caja',v:Object.keys(e).filter(k=>e[k]).map(k=>(e[k]>0?'+':'')+money(e[k],k)).join('  ')||'sin movimiento',color:'#e8eaed'});
+      const e={};[tx].concat(built.extra||[]).forEach(t=>{const x=eff(t);for(const k in x)e[k]=(e[k]||0)+x[k]});preview.push({l:'Caja',v:Object.keys(e).filter(k=>e[k]).map(k=>(e[k]>0?'+':'')+money(e[k],k)+(k==='ARS'?' efectivo':k==='ARST'?' transf.':'')).join('  ')||'sin movimiento',color:'#e8eaed'});
       const c=ccEff(tx);if(c){const nv=(Dx.saldo[tx.clienteId]||0)+c;preview.push({l:'Saldo del cliente',v:nv>0.5?'te debe '+money(nv):nv<-0.5?'le debés '+money(-nv):'al día',color:nv>0.5?'#ef6b5e':'#4cc38a'})}
       (built.warn||[]).forEach(w=>preview.push({l:'Atención',v:w,color:'#f2b544'}));
-    }else preview.push({l:F.tipo==='chequecobro'||F.tipo==='chequerech'?'Elegí un cheque para ver el cálculo':F.monto!==''&&built.err?built.err:'Completá el monto para ver el cálculo',v:'',color:'#9aa1aa'});
+    }else preview.push({l:F.tipo==='chequecobro'||F.tipo==='chequerech'?'Elegí un cheque para ver el cálculo':(F.monto!==''||F.tipo==='pfacred')&&built.err?built.err:'Completá el monto para ver el cálculo',v:'',color:'#9aa1aa'});
     const fSaldo=Dx.saldo[F.clienteId]||0,isChqOp=F.tipo==='chequecobro'||F.tipo==='chequerech';
-    const f={showComPct:F.moneda==='USDT'&&!!F.vend,isComision:F.sub==='comision',isFx:isFx(F.tipo),isCheque:F.tipo==='cheque',isPrestamo:F.tipo==='prestamo',isCobranza:F.tipo==='cobranza',isPago:F.tipo==='pago',isPagoEnt:F.tipo==='pagoent',isChqOp,isCaja:F.tipo==='caja',showCliente:!NOCLI.includes(F.tipo),
-      showCC:F.tipo==='compra'&&F.moneda==='USD',defPrecio:fmt2(this.defPrecio(F,this.rateFor(F))),cotL:this.rateFor(F)!==S.rates[F.moneda]?'de esa operación':'del día',isEdit:!!F.editId,showTipos:!F.editId,titulo:F.editId?'Editar operación · '+TL[F.tipo].l:'Nueva operación',saveL:F.editId?'Guardar cambios':'Guardar',
+    // pago combinado: total en pesos de la operación (sin repartir) para completar solo el otro monto
+    const showMix=usaMedio(F)&&MIXTO_TIPOS.includes(F.tipo)&&!(F.tipo==='pfacred'&&F.pfRenov),isMixto=showMix&&!!F.mixto;
+    const b0=S.modal&&showMix?this.build0(F,Dx):{},mixTot=b0.tx?Math.abs(eff(b0.tx).ARS||0):0;
+    const r2=x=>aStr(Math.round(Math.max(0,x)*100)/100);
+    on.mixEf=e=>{const v=fmtIn(e.target.value),o={mixEf:v};if(mixTot&&v!=='')o.mixTr=r2(mixTot-num(v));setF(o)};
+    on.mixTr=e=>{const v=fmtIn(e.target.value),o={mixTr:v};if(mixTot&&v!=='')o.mixEf=r2(mixTot-num(v));setF(o)};
+    on.mixto=e=>{const c=e.target.checked;setF(c?{mixto:true,mixEf:mixTot?r2(mixTot):'',mixTr:mixTot?'0':''}:{mixto:false,mixEf:'',mixTr:''})};
+    const mixFalta=mixTot-num(F.mixEf)-num(F.mixTr);
+    const mixL=!mixTot?'Completá el monto de la operación':Math.abs(mixFalta)<=0.5?'Total '+money(mixTot):mixFalta>0?'Faltan '+money(mixFalta)+' para llegar a '+money(mixTot):'Te pasaste '+money(-mixFalta)+' del total '+money(mixTot);
+    on.pfRenov=e=>{const c=e.target.checked,pf=byId[F.pfId];setF(c?{pfRenov:true,mixto:false,pfNuevo:F.pfNuevo||(pf?aStr(Math.round(pf.total*100)/100):''),tasa:F.tasa||(pf?aStr(pf.tasa):''),meses:pf?aStr(pf.meses):'1'}:{pfRenov:false})};
+    const medioBtns=MEDIOS.map(x=>{const a=(F.medio||'efectivo')===x.k;return {l:x.l,bg:a?'#262b31':'transparent',bd:a?'#f2b544':'#262b31',fg:a?'#e8eaed':'#9aa1aa',go:()=>setF({medio:x.k})}});
+    // plazo fijo a acreditar o renovar
+    const pfSel=F.tipo==='pfacred'?byId[F.pfId]:null;
+    const pfInfo=pfSel?{fechaL:F.pfRenov?'FECHA EN QUE SE RENOVÓ':'FECHA EN QUE SE ACREDITÓ',desde:ymd(pfSel.ts),nombre:pfNom(pfSel),capital:money(pfSel.monto),gan:money(pfSel.gan),total:money(pfSel.total),tasa:fmt2(pfSel.tasa)+'% TNA × '+fmt2(pfSel.meses)+' m',
+      vence:now>pfSel.vence?'venció el '+ddmm(pfSel.vence):'vence el '+ddmm(pfSel.vence),
+      mismo:()=>setF({pfNuevo:aStr(pfSel.monto)}),conInt:()=>setF({pfNuevo:aStr(Math.round(pfSel.total*100)/100)})}:{};
+    // al renovar solo se pregunta la caja si hay diferencia entre lo acreditado y lo que se vuelve a poner
+    const pfDif=pfSel&&F.pfRenov?pfSel.total-num(F.pfNuevo):0,renovSinDif=!!(pfSel&&F.pfRenov&&Math.abs(pfDif)<0.5);
+    const f={fechaVal:F.fecha||ymd(Date.now()),hoy:ymd(Date.now()),showMedio:usaMedio(F)&&!renovSinDif,medioBtns,isPlazoFijo:F.tipo==='plazofijo',isPfAcred:F.tipo==='pfacred',pf:pfInfo,pfTasa:F.tipo==='plazofijo'||(F.tipo==='pfacred'&&!!F.pfRenov),
+      notaPh:F.tipo==='plazofijo'||F.tipo==='pfacred'?'Dónde está (banco, empresa…) · opcional':'Opcional',showMix,isMixto,noMixto:!isMixto,mixL,medioL:F.tipo==='plazofijo'?'SALE DE':F.tipo==='pfacred'?(F.pfRenov?(pfDif>0?'SE RETIRAN '+money(pfDif)+' · ENTRAN EN':'SE AGREGAN '+money(-pfDif)+' · SALEN DE'):'SE ACREDITÓ EN'):F.tipo==='compra'?'LE PAGÁS LOS PESOS EN':F.tipo==='venta'?'TE PAGA LOS PESOS EN':F.tipo==='pago'?'TE PAGA EN':F.tipo==='caja'?'DE QUÉ CAJA DE PESOS':'LE ENTREGÁS EN',isTraspaso:F.tipo==='caja'&&TRASPASO.includes(F.sub),noTraspaso:!(F.tipo==='caja'&&TRASPASO.includes(F.sub)),showComVend:!!F.vend,plazoDias:F.plazoU==='dias',plazoMeses:F.plazoU!=='dias',tasaL:F.plazoU==='dias'?'INTERÉS DIARIO %':'INTERÉS MENSUAL %',isComision:F.sub==='comision',isFx:isFx(F.tipo),isCheque:F.tipo==='cheque',isPrestamo:F.tipo==='prestamo',isCobranza:F.tipo==='cobranza',isPago:F.tipo==='pago',isPagoEnt:F.tipo==='pagoent',isChqOp,isCaja:F.tipo==='caja',showCliente:!NOCLI.includes(F.tipo),
+      showCC:F.tipo==='compra'&&F.moneda==='USD',defPrecio:fmt2(this.defPrecio(F,this.rateFor(F))),cotL:this.rateFor(F)!==S.rates[F.moneda]?'de esa operación':'del día',isEdit:!!F.editId,showTipos:!F.editId&&F.tipo!=='pfacred',titulo:F.editId?'Editar operación · '+TL[F.tipo].l:F.tipo==='pfacred'?(F.pfRenov?'Renovar plazo fijo':'Acreditar plazo fijo'):'Nueva operación',saveL:F.editId?'Guardar cambios':'Guardar',
       cuentaL:F.tipo==='venta'?'No paga ahora: queda debiendo (cuenta corriente)':'No le pago ahora: le quedo debiendo (cuenta corriente)',
       saldoHint:fSaldo>0?'Debe '+money(fSaldo):'0',saldoHintEnt:fSaldo<0?'Le debés '+money(-fSaldo):'0',
       loanOpts:Dx.loans.filter(l=>l.rest>0.5&&l.tx.clienteId===F.clienteId).map(l=>({id:l.tx.id,l:'Préstamo · resta '+money(l.rest)+' · vence '+ddmm(l.tx.vence)})),
@@ -1305,16 +1590,18 @@ class Component extends DCLogic {
         const anulada={ts:Date.now(),motivo:ch.join(' · '),reemplazadaPor:b.tx.id};
         this.setState(s=>({txs:s.txs.map(x=>x.id===eid?Object.assign({},x,{anulada}):x).concat(b.tx),modal:false}));this.flash('Operación corregida');return;
       }
-      this.setState(s=>({txs:s.txs.concat(b.tx),modal:false}));this.flash(TL[b.tx.tipo].l+' guardada · '+money(b.tx.monto,b.tx.moneda))};
+      const extra=b.extra||[];
+      this.setState(s=>({txs:s.txs.concat(b.tx,extra),modal:false}));
+      this.flash(b.tx.tipo==='pfacred'?(extra.length?'Plazo fijo renovado · '+money(extra[0].monto):'Plazo fijo acreditado · '+money(b.tx.monto)):TL[b.tx.tipo].l+' guardada · '+money(b.tx.monto,b.tx.moneda))};
     const v=Object.fromEntries(NAV.map(n=>[n[0],S.view===n[0]]));
-    const clearAll=()=>this.setState({inicio:Object.fromEntries(ALL.map(m=>[m,'']).concat(CUR.map(m=>['c_'+m,'']))),modal:false,monedaSel:null});
-    const I=S.inicio,iniErr=!I?'':ALL.some(m=>num(I[m])<0)?'Los saldos no pueden ser negativos':CUR.some(m=>num(I['c_'+m])<0)?'El costo no puede ser negativo':'';
+    const clearAll=()=>this.setState({inicio:Object.fromEntries(CAJAS.map(m=>[m,'']).concat(CUR.map(m=>['c_'+m,'']))),modal:false,monedaSel:null});
+    const I=S.inicio,iniErr=!I?'':CAJAS.some(m=>num(I[m])<0)?'Los saldos no pueden ser negativos':CUR.some(m=>num(I['c_'+m])<0)?'El costo no puede ser negativo':'';
     const inicio={abierto:!!I,err:iniErr,bg:iniErr?'#6b3a34':'#ef6b5e',cerrar:()=>this.setState({inicio:null}),
-      rows:I?ALL.map((m,i)=>({m,nombre:NOMBRE[m],sym:SYM[m],val:I[m],first:i===0,set:e=>{const v=fmtIn(e.target.value);this.setState(s=>({inicio:Object.assign({},s.inicio,{[m]:v})}))},
-        hasCosto:m!=='ARS',costo:I['c_'+m]??'',costoPh:m!=='ARS'?fmt2(S.rates[m].c):'',setCosto:e=>{const v=fmtIn(e.target.value);this.setState(s=>({inicio:Object.assign({},s.inicio,{['c_'+m]:v})}))}})):[],
+      rows:I?CAJAS.map((m,i)=>({m:cl(m),nombre:NOMBRE[m],sym:SYM[m],val:I[m],first:i===0,set:e=>{const v=fmtIn(e.target.value);this.setState(s=>({inicio:Object.assign({},s.inicio,{[m]:v})}))},
+        hasCosto:CUR.includes(m),costo:I['c_'+m]??'',costoPh:CUR.includes(m)?fmt2(S.rates[m].c):'',setCosto:e=>{const v=fmtIn(e.target.value);this.setState(s=>({inicio:Object.assign({},s.inicio,{['c_'+m]:v})}))}})):[],
       confirmar:()=>{
         if(iniErr)return;
-        this.setState({clients:[],txs:[],arqueos:[],cajaInicial:Object.fromEntries(ALL.map(m=>[m,num(I[m])])),costoInicial:Object.fromEntries(CUR.map(m=>[m,num(I['c_'+m])||S.rates[m].c])),rateLog:[{ts:Date.now(),txt:'Cotizaciones iniciales'}],selClient:'',arqIn:{},rateDraft:null,demo:false,inicio:null});
+        this.setState({clients:[],txs:[],arqueos:[],cajaInicial:Object.fromEntries(CAJAS.map(m=>[m,num(I[m])])),costoInicial:Object.fromEntries(CUR.map(m=>[m,num(I['c_'+m])||S.rates[m].c])),rateLog:[{ts:Date.now(),txt:'Cotizaciones iniciales'}],selClient:'',arqIn:{},rateDraft:null,demo:false,inicio:null});
         this.flash('Sistema vacío listo');
       }};
     return {
@@ -1325,14 +1612,17 @@ class Component extends DCLogic {
       clearAll,inicio,
       resetData:()=>{if(!window.confirm('¿Borrar todo y volver a los datos de ejemplo?'))return;this.setState(Object.assign(seed(),{arqIn:{},rateDraft:null}));this.flash('Datos restablecidos')},
       kpis:[{l:'GANANCIA HOY',v:money(ganHoy),color:ganHoy<0?'#ef6b5e':'#4cc38a',sub:'Mes: '+money(ganMes)},{l:'OPERACIONES HOY',v:String(hoy.length),color:'#e8eaed',sub:'Volumen cambio '+money(volHoy)},{l:'TE DEBEN',v:money(nosDeben),color:'#ef6b5e',sub:'Vencido '+money(vencido)},{l:'LE DEBÉS A CLIENTES',v:money(leDebemos),color:'#e8eaed',sub:'Cuenta corriente'}],
-      mov,cajaCards:ALL.map(m=>({m,go:()=>this.setState({monedaSel:m}),v:money(caja[m],m),sub:m==='ARS'?'efectivo':'≈ '+money(caja[m]*S.rates[m].c)})),totalEquiv:money(totalEquiv),
+      mov,cajaCards:CAJAS.map(m=>({m:cl(m),go:()=>this.setState({monedaSel:m}),v:money(caja[m],m),sub:m==='ARS'?'efectivo':m==='ARST'?'transferencia · banco':'≈ '+money(caja[m]*S.rates[m].c)})),totalEquiv:money(totalEquiv),
       hoyRows:hoy.map(row),hoyEmpty:!hoy.length,opsHoyN:hoy.length,rateRows,loansActive:loans.filter(l=>l.abierto).slice(0,4),
       filtros,q:S.q,setQ:e=>this.setState({q:e.target.value}),opRows:opList.slice(0,300).map(row),opCount:opList.length,opGan:money(opList.reduce((a,t)=>a+G(t),0)),exportCsv,
-      clientRows,hayArch:nArch>0,verArchL:(S.verArch?'Ocultar archivados':'Ver archivados')+' ('+nArch+')',toggleArch:()=>this.setState(s=>({verArch:!s.verArch})),newClient:S.newClient,setNewClient:e=>this.setState({newClient:e.target.value}),newClientKey:e=>{if(e.key==='Enter')addClient()},addClient,
+      clientRows,hayArch:nArch>0,verToggleArch:nArch>0&&!cq,cliOpen:!!S.cliOpen&&!!sel,cerrarCli:()=>this.setState({cliOpen:false}),cliSinRes:!!cq&&!cliList.length,cliQ:S.cliQ||'',
+      setCliQ:e=>this.setState({cliQ:e.target.value}),
+      cliQKey:e=>{if(e.key==='Enter'&&cliList.length){goCli(cliList[0].id);this.setState({cliQ:''})}else if(e.key==='Escape'&&S.cliQ)this.setState({cliQ:''})},verArchL:(S.verArch?'Ocultar archivados':'Ver archivados')+' ('+nArch+')',toggleArch:()=>this.setState(s=>({verArch:!s.verArch})),newClient:S.newClient,setNewClient:e=>this.setState({newClient:e.target.value}),newClientKey:e=>{if(e.key==='Enter')addClient()},addClient,
       cli:{name:sc.name,archL:arch?'ARCHIVADO':'',activo:!arch,archivado:arch,editable:!fijo,puedeBorrar:!fijo&&!hasOps,puedeArchivar:!fijo&&hasOps&&!arch,renombrar:renameCli,eliminar:delCli,archivar:archCli,reactivar:()=>{setCli(sel,{archivado:false});this.flash('Cliente reactivado')},ops:sel?cliOps[sel]||0:0,gan:money(cliGan[sel]||0),saldoL:sv>0.5?'TE DEBE':sv<-0.5?'LE DEBÉS':'SALDO',saldo:Math.abs(sv)>0.5?money(Math.abs(sv)):'Al día',color:sv>0.5?'#ef6b5e':sv<-0.5?'#4cc38a':'#9aa1aa',
         nuevaOp:()=>this.openOp({clienteId:sel}),pagoL:sv<-0.5?'Pagarle':'Registrar pago',pago:()=>this.openOp(sv<-0.5?{tipo:'pagoent',clienteId:sel,monto:String(Math.round(-sv))}:{tipo:'pago',clienteId:sel,monto:sv>0?String(Math.round(sv)):''})},
       cliRows:cliTx.map(row),cliEmpty:!cliTx.length,
       ctaKpis:[{l:'TE DEBEN',v:money(nosDeben),color:'#ef6b5e'},{l:'PRÉSTAMOS VENCIDOS',v:money(vencido),color:vencido?'#ef6b5e':'#e8eaed'},{l:'LE DEBÉS A CLIENTES',v:money(leDebemos),color:'#e8eaed'}],
+      pfRows,pfKpis,pfVacio:!pfRows.length,nuevoPf:()=>this.openOp({tipo:'plazofijo'}),
       loanRows:loans,ctaRows,
       arqRows,saveArqueo:saveArqueo(false),saveArqueoAdj:saveArqueo(true),arqHist,arqEmpty:!S.arqueos.length,
       vend,vendRows,vendOpts:(S.vendedores||[]).map(v=>({id:v.id,name:v.name})),cartRows,cartEmpty:!cartera.length,cartera:money(cartera.reduce((a,c)=>a+c.monto,0)),
