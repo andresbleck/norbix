@@ -455,6 +455,27 @@ input::placeholder{color:#5f6670}
           <sc-if value="{{ dia.vacio }}" hint-placeholder-val="{{ false }}">
             <div style="padding:20px 16px;color:#9aa1aa;text-align:center">No hubo operaciones este día.</div>
           </sc-if>
+          <section style="background:#15181c;border:1px solid #262b31;border-radius:6px;overflow-x:auto">
+            <div style="display:flex;flex-wrap:wrap;gap:4px 12px;justify-content:space-between;align-items:baseline;padding:12px 16px;border-bottom:1px solid #262b31;min-width:720px">
+              <span style="font:500 11px 'IBM Plex Mono',monospace;letter-spacing:.08em;color:#9aa1aa">CIERRE DE CAJA</span>
+              <sc-if value="{{ cierreSinArq }}" hint-placeholder-val="{{ false }}">
+                <span style="font-size:12px;color:#5f6670">No se guardó arqueo este día</span>
+              </sc-if>
+            </div>
+            <div style="display:grid;grid-template-columns:110px repeat(4,minmax(110px,1fr)) 110px;min-width:720px;gap:12px;padding:8px 16px;font:500 10px 'IBM Plex Mono',monospace;letter-spacing:.08em;color:#5f6670;border-bottom:1px solid #22262b">
+              <span>CAJA</span><span style="text-align:right">AL ABRIR</span><span style="text-align:right">ENTRADAS</span><span style="text-align:right">SALIDAS</span><span style="text-align:right">AL CERRAR</span><span style="text-align:right">ARQUEO</span>
+            </div>
+            <sc-for list="{{ cierreRows }}" as="r" hint-placeholder-count="6">
+              <div style="display:grid;grid-template-columns:110px repeat(4,minmax(110px,1fr)) 110px;min-width:720px;gap:12px;align-items:center;padding:9px 16px;border-bottom:1px solid #1d2126;font:12.5px 'IBM Plex Mono',monospace;opacity:{{ r.op }}">
+                <span><span style="color:#f2b544">{{ r.m }}</span> <span style="font-size:10.5px;color:#5f6670">{{ r.sub }}</span></span>
+                <span style="text-align:right;color:#9aa1aa">{{ r.ini }}</span>
+                <span style="text-align:right;color:#4cc38a">{{ r.ent }}</span>
+                <span style="text-align:right;color:#ef6b5e">{{ r.sal }}</span>
+                <span style="text-align:right">{{ r.fin }}</span>
+                <span title="{{ r.arqTip }}" style="text-align:right;color:{{ r.arqColor }}">{{ r.arq }}</span>
+              </div>
+            </sc-for>
+          </section>
           <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:14px;align-items:start">
             <section style="background:#15181c;border:1px solid #262b31;border-radius:6px;overflow:hidden">
               <div style="padding:12px 16px;border-bottom:1px solid #262b31;font:500 11px 'IBM Plex Mono',monospace;letter-spacing:.08em;color:#9aa1aa">GANANCIA POR TIPO</div>
@@ -1601,6 +1622,24 @@ class Component extends DCLogic {
       vacio:!dTx.length,hayOps:dTx.length>0,sinTipo:!diaTipo.length,sinVol:!diaVol.length}:{on:false,prev:{},next:{}};
     const diaKpis=[{l:'GANANCIA DEL DÍA',v:money(dGan),color:dGan<0?'#ef6b5e':'#4cc38a'},{l:'GASTOS Y DIF. DE CAJA',v:money(dRes),color:dRes<0?'#ef6b5e':'#e8eaed'},{l:'RESULTADO NETO',v:money(dGan+dRes),color:dGan+dRes<0?'#ef6b5e':'#4cc38a'},{l:'OPERACIONES',v:String(dTx.length),color:'#e8eaed'}]
       .concat(dCom?[{l:'COMISIONES VENDEDORES',v:money(dCom),color:'#e8eaed'}]:[]);
+    // cierre de caja del día: saldo al empezar (caja inicial + todo lo anterior), entradas, salidas y saldo al cerrar.
+    // El arqueo guarda solo la diferencia, así que se muestra la del último arqueo del día que contó esa moneda.
+    const cierreRows=[];
+    if(selD){
+      const d0=new Date(yy,mm-1,selD).getTime(),d1=new Date(yy,mm-1,selD+1).getTime();
+      const ini={},ent={},sal={};CAJAS.forEach(m=>{ini[m]=(S.cajaInicial||{})[m]||0;ent[m]=0;sal[m]=0});
+      act.forEach(t=>{if(t.ts>=d1)return;const e=eff(t);for(const k in e){if(!(k in ini))continue;if(t.ts<d0)ini[k]+=e[k];else if(e[k]>0)ent[k]+=e[k];else sal[k]-=e[k]}});
+      const arqDia=(S.arqueos||[]).filter(a=>a.ts>=d0&&a.ts<d1).sort((a,b)=>b.ts-a.ts);
+      CAJAS.forEach(m=>{
+        const fin=ini[m]+ent[m]-sal[m],mov=ent[m]>=0.005||sal[m]>=0.005;
+        const a=arqDia.find(x=>x.rows.some(r=>r.m===m)),r=a&&a.rows.find(r=>r.m===m);
+        const ok=r&&Math.abs(r.dif)<0.5;
+        cierreRows.push({m:cl(m),sub:m==='ARS'?'efectivo':'',ini:money(ini[m],m),ent:ent[m]>=0.005?'+'+money(ent[m],m):'—',sal:sal[m]>=0.005?'−'+money(sal[m],m):'—',fin:money(fin,m),op:mov||Math.abs(fin)>=0.005?'1':'.45',
+          arq:!r?'—':ok?'OK':(r.dif>0?'+':'')+money(r.dif,m),arqColor:!r?'#5f6670':ok?'#4cc38a':'#ef6b5e',
+          arqTip:r?'Arqueo de las '+hhmm(a.ts)+(a.ajustado&&!ok?' · caja ajustada (el ajuste ya está en entradas/salidas)':''):'Sin arqueo este día'});
+      });
+    }
+    const cierreSinArq=selD&&!(S.arqueos||[]).some(a=>{const t=new Date(a.ts);return t.getFullYear()===yy&&t.getMonth()===mm-1&&t.getDate()===selD});
     const cg={};rTx.forEach(t=>{if(t.clienteId)cg[t.clienteId]=(cg[t.clienteId]||0)+G(t)});
     const topCli=Object.entries(cg).sort((a,b)=>b[1]-a[1]).slice(0,6).map(([id,v])=>({name:cmap[id]?.name||'—',v:money(v)}));
     const exportCsv=()=>{
@@ -1711,7 +1750,7 @@ class Component extends DCLogic {
       arqRows,saveArqueo:saveArqueo(false),saveArqueoAdj:saveArqueo(true),arqHist,arqEmpty:!S.arqueos.length,
       vend,vendRows,vendOpts:(S.vendedores||[]).map(v=>({id:v.id,name:v.name})),cartRows,cartEmpty:!cartera.length,cartera:money(cartera.reduce((a,c)=>a+c.monto,0)),
       draftRows,ccDraft:S.ccDraft??aStr(S.ccDesc),setCcDraft:e=>this.setState({ccDraft:fmtIn(e.target.value)}),saveRates,rateLog:S.rateLog.map(h=>({t:ddmm(h.ts)+' '+hhmm(h.ts),txt:h.txt})),
-      months,bars,barMax:money(mx),byTipo,volRows,topCli,dia,diaKpis,diaTipo,diaVol,diaRows:dTx.map(row),
+      months,bars,barMax:money(mx),byTipo,volRows,topCli,dia,diaKpis,diaTipo,diaVol,diaRows:dTx.map(row),cierreRows,cierreSinArq:!!cierreSinArq,
       repKpis:[{l:'GANANCIA DEL MES',v:money(rGan),color:rGan<0?'#ef6b5e':'#4cc38a'},{l:'GASTOS Y DIF. DE CAJA',v:money(rRes),color:rRes<0?'#ef6b5e':'#e8eaed'},{l:'RESULTADO NETO',v:money(rGan+rRes),color:rGan+rRes<0?'#ef6b5e':'#4cc38a'},{l:'OPERACIONES',v:String(rTx.length),color:'#e8eaed'},{l:'PROMEDIO POR DÍA CON OPERACIONES',v:money(rGan/Math.max(1,perDay.filter(x=>x!==0).length)),color:'#e8eaed'}],
       modalOpen:S.modal,closeModal:()=>this.setState({modal:false}),form:F,on,tipoBtns,clientOpts:S.clients.filter(c=>!c.archivado||c.id===F.clienteId),quickClientOpen:!!S.quickClient,quickClientL:S.quickClient?'Cancelar':'+ Nuevo cliente',toggleQuickClient:()=>this.setState(s=>({quickClient:!s.quickClient,newClient:''})),ccLabel:'Billete cara chica (−'+S.ccDesc+'%)',f,saveOp,toast:S.toast
     };
