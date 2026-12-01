@@ -421,20 +421,86 @@ input::placeholder{color:#5f6670}
         </sc-for>
       </div>
       <section style="padding:16px 18px;background:#15181c;border:1px solid #262b31;border-radius:6px">
-        <div style="display:flex;justify-content:space-between;margin-bottom:14px;font:500 11px 'IBM Plex Mono',monospace;letter-spacing:.08em;color:#9aa1aa"><span>GANANCIA POR DÍA</span><span>máx. {{ barMax }}</span></div>
+        <div style="display:flex;justify-content:space-between;margin-bottom:14px;font:500 11px 'IBM Plex Mono',monospace;letter-spacing:.08em;color:#9aa1aa"><span>GANANCIA POR DÍA <span style="letter-spacing:0;color:#5f6670">· tocá un día para ver el detalle</span></span><span>máx. {{ barMax }}</span></div>
         <div style="display:flex;align-items:flex-end;gap:3px;height:180px">
           <sc-for list="{{ bars }}" as="b" hint-placeholder-count="30">
-            <div title="{{ b.tip }}" style="flex:1;display:flex;flex-direction:column;justify-content:flex-end;height:100%">
+            <button onClick="{{ b.go }}" title="{{ b.tip }}" style="flex:1;min-width:0;display:flex;flex-direction:column;justify-content:flex-end;height:100%;padding:0;border:0;background:none;cursor:pointer;border-radius:2px" style-hover="background:#1d2126">
               <div style="height:{{ b.h }};min-height:1px;background:{{ b.color }};border-radius:2px 2px 0 0"></div>
-            </div>
+            </button>
           </sc-for>
         </div>
         <div style="display:flex;gap:3px;margin-top:6px">
           <sc-for list="{{ bars }}" as="b" hint-placeholder-count="30">
-            <span style="flex:1;text-align:center;font:10px 'IBM Plex Mono',monospace;color:#5f6670">{{ b.label }}</span>
+            <span style="flex:1;min-width:0;text-align:center;font:10px 'IBM Plex Mono',monospace;color:{{ b.lblColor }}">{{ b.label }}</span>
           </sc-for>
         </div>
       </section>
+      <sc-if value="{{ dia.on }}" hint-placeholder-val="{{ false }}">
+        <div style="display:flex;flex-direction:column;gap:14px;padding:16px;border:1px solid #3a4048;border-radius:6px">
+          <div style="display:flex;align-items:center;gap:8px">
+            <button onClick="{{ dia.prev.go }}" title="Día anterior" style="flex:none;padding:4px 10px;border:1px solid #262b31;border-radius:4px;background:#15181c;cursor:pointer;opacity:{{ dia.prev.op }};pointer-events:{{ dia.prev.pe }}" style-hover="border-color:#9aa1aa">←</button>
+            <span style="font-size:15px;font-weight:600;white-space:nowrap">{{ dia.titulo }}</span>
+            <button onClick="{{ dia.next.go }}" title="Día siguiente" style="flex:none;padding:4px 10px;border:1px solid #262b31;border-radius:4px;background:#15181c;cursor:pointer;opacity:{{ dia.next.op }};pointer-events:{{ dia.next.pe }}" style-hover="border-color:#9aa1aa">→</button>
+            <div style="flex:1"></div>
+            <button onClick="{{ dia.cerrar }}" style="flex:none;padding:4px 10px;border:1px solid #262b31;border-radius:4px;background:none;color:#9aa1aa;cursor:pointer;font-size:12px" style-hover="border-color:#9aa1aa">Cerrar</button>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:1px;background:#15181c;border:1px solid #262b31;border-radius:6px;overflow:hidden">
+            <sc-for list="{{ diaKpis }}" as="k" hint-placeholder-count="4">
+              <div style="display:flex;flex-direction:column;gap:6px;padding:14px 16px;background:#15181c;box-shadow:1px 0 0 #262b31,0 1px 0 #262b31">
+                <span style="font:500 11px 'IBM Plex Mono',monospace;letter-spacing:.08em;color:#9aa1aa">{{ k.l }}</span>
+                <span style="font:500 20px 'IBM Plex Mono',monospace;white-space:nowrap;color:{{ k.color }}">{{ k.v }}</span>
+              </div>
+            </sc-for>
+          </div>
+          <sc-if value="{{ dia.vacio }}" hint-placeholder-val="{{ false }}">
+            <div style="padding:20px 16px;color:#9aa1aa;text-align:center">No hubo operaciones este día.</div>
+          </sc-if>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:14px;align-items:start">
+            <section style="background:#15181c;border:1px solid #262b31;border-radius:6px;overflow:hidden">
+              <div style="padding:12px 16px;border-bottom:1px solid #262b31;font:500 11px 'IBM Plex Mono',monospace;letter-spacing:.08em;color:#9aa1aa">GANANCIA POR TIPO</div>
+              <sc-for list="{{ diaTipo }}" as="t" hint-placeholder-count="3">
+                <div style="display:flex;flex-direction:column;gap:6px;padding:10px 16px;border-bottom:1px solid #1d2126">
+                  <div style="display:flex;justify-content:space-between;font:12.5px 'IBM Plex Mono',monospace"><span style="color:{{ t.color }}">{{ t.l }}</span><span>{{ t.v }}</span></div>
+                  <div style="height:4px;background:#22262b;border-radius:2px"><div style="width:{{ t.pct }};height:100%;background:{{ t.color }};border-radius:2px"></div></div>
+                </div>
+              </sc-for>
+              <sc-if value="{{ dia.sinTipo }}" hint-placeholder-val="{{ false }}">
+                <div style="padding:14px 16px;color:#5f6670;font-size:12.5px">Sin ganancia registrada</div>
+              </sc-if>
+            </section>
+            <section style="background:#15181c;border:1px solid #262b31;border-radius:6px;overflow:hidden">
+              <div style="display:grid;grid-template-columns:50px minmax(0,1fr) minmax(0,1fr);gap:10px;padding:12px 16px;border-bottom:1px solid #262b31;font:500 11px 'IBM Plex Mono',monospace;letter-spacing:.08em;color:#9aa1aa"><span>VOLUMEN</span><span style="text-align:right">COMPRADO · PROM.</span><span style="text-align:right">VENDIDO · PROM.</span></div>
+              <sc-for list="{{ diaVol }}" as="r" hint-placeholder-count="2">
+                <div style="display:grid;grid-template-columns:50px minmax(0,1fr) minmax(0,1fr);gap:10px;padding:10px 16px;border-bottom:1px solid #1d2126;font:12.5px 'IBM Plex Mono',monospace">
+                  <span style="color:#f2b544">{{ r.m }}</span><span style="text-align:right">{{ r.c }}</span><span style="text-align:right">{{ r.v }}</span>
+                </div>
+              </sc-for>
+              <sc-if value="{{ dia.sinVol }}" hint-placeholder-val="{{ false }}">
+                <div style="padding:14px 16px;color:#5f6670;font-size:12.5px">Sin compras ni ventas de moneda</div>
+              </sc-if>
+            </section>
+          </div>
+          <sc-if value="{{ dia.hayOps }}" hint-placeholder-val="{{ true }}">
+          <section style="background:#15181c;border:1px solid #262b31;border-radius:6px;overflow-x:auto">
+            <div style="padding:12px 16px;border-bottom:1px solid #262b31;min-width:700px;font:500 11px 'IBM Plex Mono',monospace;letter-spacing:.08em;color:#9aa1aa">OPERACIONES DEL DÍA</div>
+            <div style="display:grid;grid-template-columns:52px 84px minmax(120px,1fr) 110px 70px 120px 100px;min-width:700px;gap:12px;padding:8px 16px;font:500 10px 'IBM Plex Mono',monospace;letter-spacing:.08em;color:#5f6670;border-bottom:1px solid #22262b">
+              <span>HORA</span><span>TIPO</span><span>CLIENTE</span><span style="text-align:right">MONTO</span><span style="text-align:right">PRECIO</span><span style="text-align:right">TOTAL ARS</span><span style="text-align:right">GANANCIA</span>
+            </div>
+            <sc-for list="{{ diaRows }}" as="r" hint-placeholder-count="5">
+              <div title="{{ r.tip }}" style="display:grid;grid-template-columns:52px 84px minmax(120px,1fr) 110px 70px 120px 100px;min-width:700px;gap:12px;align-items:center;padding:9px 16px;border-bottom:1px solid #1d2126;font:12.5px 'IBM Plex Mono',monospace">
+                <span style="color:#9aa1aa">{{ r.hora }}</span>
+                <span style="color:{{ r.tipoColor }}">{{ r.tipoL }}</span>
+                <span style="font-family:'IBM Plex Sans',sans-serif;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ r.cliente }}</span>
+                <span style="text-align:right">{{ r.monto }}</span>
+                <span style="text-align:right;color:#9aa1aa">{{ r.precio }}</span>
+                <span style="text-align:right;color:#9aa1aa">{{ r.ars }}</span>
+                <span style="text-align:right;color:{{ r.ganColor }}">{{ r.gan }}</span>
+              </div>
+            </sc-for>
+          </section>
+          </sc-if>
+        </div>
+      </sc-if>
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:20px;align-items:start">
         <section style="background:#15181c;border:1px solid #262b31;border-radius:6px;overflow:hidden">
           <div style="padding:12px 16px;border-bottom:1px solid #262b31;font:500 11px 'IBM Plex Mono',monospace;letter-spacing:.08em;color:#9aa1aa">GANANCIA POR TIPO</div>
@@ -1503,20 +1569,38 @@ class Component extends DCLogic {
       this.setState(s=>({rates,ccDesc:s.ccDraft!=null?num(s.ccDraft):s.ccDesc,ccDraft:null,rateDraft:null,rateLog:[{ts:Date.now(),txt}].concat(s.rateLog).slice(0,40)}));this.flash('Cotizaciones actualizadas');
     };
     // reportes
-    const months=[2,1,0].map(i=>{const dd=new Date(d.getFullYear(),d.getMonth()-i,1);const k=mkey(dd.getTime());const a=S.month===k;return {k,l:MES[dd.getMonth()][0].toUpperCase()+MES[dd.getMonth()].slice(1)+' '+dd.getFullYear(),bg:a?'#262b31':'transparent',bd:a?'#3a4048':'#262b31',fg:a?'#e8eaed':'#9aa1aa',go:()=>this.setState({month:k})}});
+    const months=[2,1,0].map(i=>{const dd=new Date(d.getFullYear(),d.getMonth()-i,1);const k=mkey(dd.getTime());const a=S.month===k;return {k,l:MES[dd.getMonth()][0].toUpperCase()+MES[dd.getMonth()].slice(1)+' '+dd.getFullYear(),bg:a?'#262b31':'transparent',bd:a?'#3a4048':'#262b31',fg:a?'#e8eaed':'#9aa1aa',go:()=>this.setState({month:k,repDay:null})}});
     const [yy,mm]=S.month.split('-').map(Number);const nd=new Date(yy,mm,0).getDate();
     const rTx=act.filter(t=>mkey(t.ts)===S.month);
     const perDay=Array(nd).fill(0);rTx.forEach(t=>{perDay[new Date(t.ts).getDate()-1]+=G(t)});
     const mx=Math.max(1,...perDay);
     const isCurM=S.month===mk;
-    const bars=perDay.map((v,i)=>({h:(Math.max(0,v)/mx*100).toFixed(1)+'%',label:(i+1)%5===0||i===0?String(i+1):'',tip:(i+1)+'/'+mm+': '+money(v),color:isCurM&&i+1===d.getDate()?'#f2b544':v?'#4c5560':'#22262b'}));
+    // día elegido en el gráfico (se toca una barra para ver su detalle)
+    const selD=S.repDay&&S.repDay<=nd?S.repDay:null;
+    const bars=perDay.map((v,i)=>{const n=i+1,sel=selD===n;return {h:(Math.max(0,v)/mx*100).toFixed(1)+'%',label:n%5===0||i===0||sel?String(n):'',lblColor:sel?'#e8eaed':'#5f6670',tip:n+'/'+mm+': '+money(v)+' · tocá para ver el detalle',
+      color:sel?'#e8eaed':isCurM&&n===d.getDate()?'#f2b544':v?'#4c5560':'#22262b',go:()=>this.setState({repDay:sel?null:n})}});
     const rGan=rTx.reduce((a,t)=>a+G(t),0),rRes=rTx.reduce((a,t)=>a+resCaja(t),0);
     // el interés cobrado (pagos imputados) cuenta como ganancia de préstamos
     const bucket=t=>t.tipo==='pago'?'prestamo':t.tipo==='pfacred'?'plazofijo':t.tipo;
-    const bt=TIPOS.filter(t=>['compra','venta','cheque','prestamo','cobranza','plazofijo'].includes(t.k)).map(t=>({l:t.k==='prestamo'?'Préstamo (interés cobrado)':t.k==='plazofijo'?'Plazo fijo (interés cobrado)':t.l,color:t.c,val:rTx.filter(x=>bucket(x)===t.k).reduce((a,x)=>a+G(x),0)}));
-    const btMax=Math.max(1,...bt.map(b=>b.val));
-    const byTipo=bt.map(b=>({l:b.l,color:b.color,v:money(b.val),pct:(Math.max(0,b.val)/btMax*100).toFixed(1)+'%'}));
+    const porTipo=list=>{
+      const bt=TIPOS.filter(t=>['compra','venta','cheque','prestamo','cobranza','plazofijo'].includes(t.k)).map(t=>({l:t.k==='prestamo'?'Préstamo (interés cobrado)':t.k==='plazofijo'?'Plazo fijo (interés cobrado)':t.l,color:t.c,val:list.filter(x=>bucket(x)===t.k).reduce((a,x)=>a+G(x),0)}));
+      const btMax=Math.max(1,...bt.map(b=>b.val));
+      return bt.map(b=>({l:b.l,color:b.color,val:b.val,v:money(b.val),pct:(Math.max(0,b.val)/btMax*100).toFixed(1)+'%'}));
+    };
+    const byTipo=porTipo(rTx);
     const volRows=CUR.map(m=>({m,c:money(rTx.filter(t=>t.tipo==='compra'&&t.moneda===m).reduce((a,t)=>a+t.monto,0),m),v:money(rTx.filter(t=>t.tipo==='venta'&&t.moneda===m).reduce((a,t)=>a+t.monto,0),m)}));
+    // detalle del día elegido
+    const dTx=selD?rTx.filter(t=>new Date(t.ts).getDate()===selD).sort((a,b)=>a.ts-b.ts):[];
+    const dGan=dTx.reduce((a,t)=>a+G(t),0),dRes=dTx.reduce((a,t)=>a+resCaja(t),0),dCom=dTx.reduce((a,t)=>a+(isFx(t.tipo)&&t.comV||0),0);
+    const lado=(m,tp)=>{const l=dTx.filter(t=>t.tipo===tp&&t.moneda===m),q=l.reduce((a,t)=>a+t.monto,0);return {q,txt:q?money(q,m)+' a '+fmt2(l.reduce((a,t)=>a+t.monto*t.precio,0)/q):'—'}};
+    const diaVol=CUR.map(m=>{const c=lado(m,'compra'),v=lado(m,'venta');return {m,c:c.txt,v:v.txt,hay:c.q||v.q}}).filter(r=>r.hay);
+    const diaTipo=porTipo(dTx).filter(b=>b.val);
+    const DSEM=['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
+    const navD=n=>n>=1&&n<=nd?{go:()=>this.setState({repDay:n}),op:'1',pe:'auto'}:{go:()=>{},op:'.3',pe:'none'};
+    const dia=selD?{on:true,titulo:DSEM[new Date(yy,mm-1,selD).getDay()]+' '+selD+'/'+mm+'/'+yy,prev:navD(selD-1),next:navD(selD+1),cerrar:()=>this.setState({repDay:null}),
+      vacio:!dTx.length,hayOps:dTx.length>0,sinTipo:!diaTipo.length,sinVol:!diaVol.length}:{on:false,prev:{},next:{}};
+    const diaKpis=[{l:'GANANCIA DEL DÍA',v:money(dGan),color:dGan<0?'#ef6b5e':'#4cc38a'},{l:'GASTOS Y DIF. DE CAJA',v:money(dRes),color:dRes<0?'#ef6b5e':'#e8eaed'},{l:'RESULTADO NETO',v:money(dGan+dRes),color:dGan+dRes<0?'#ef6b5e':'#4cc38a'},{l:'OPERACIONES',v:String(dTx.length),color:'#e8eaed'}]
+      .concat(dCom?[{l:'COMISIONES VENDEDORES',v:money(dCom),color:'#e8eaed'}]:[]);
     const cg={};rTx.forEach(t=>{if(t.clienteId)cg[t.clienteId]=(cg[t.clienteId]||0)+G(t)});
     const topCli=Object.entries(cg).sort((a,b)=>b[1]-a[1]).slice(0,6).map(([id,v])=>({name:cmap[id]?.name||'—',v:money(v)}));
     const exportCsv=()=>{
@@ -1627,7 +1711,7 @@ class Component extends DCLogic {
       arqRows,saveArqueo:saveArqueo(false),saveArqueoAdj:saveArqueo(true),arqHist,arqEmpty:!S.arqueos.length,
       vend,vendRows,vendOpts:(S.vendedores||[]).map(v=>({id:v.id,name:v.name})),cartRows,cartEmpty:!cartera.length,cartera:money(cartera.reduce((a,c)=>a+c.monto,0)),
       draftRows,ccDraft:S.ccDraft??aStr(S.ccDesc),setCcDraft:e=>this.setState({ccDraft:fmtIn(e.target.value)}),saveRates,rateLog:S.rateLog.map(h=>({t:ddmm(h.ts)+' '+hhmm(h.ts),txt:h.txt})),
-      months,bars,barMax:money(mx),byTipo,volRows,topCli,
+      months,bars,barMax:money(mx),byTipo,volRows,topCli,dia,diaKpis,diaTipo,diaVol,diaRows:dTx.map(row),
       repKpis:[{l:'GANANCIA DEL MES',v:money(rGan),color:rGan<0?'#ef6b5e':'#4cc38a'},{l:'GASTOS Y DIF. DE CAJA',v:money(rRes),color:rRes<0?'#ef6b5e':'#e8eaed'},{l:'RESULTADO NETO',v:money(rGan+rRes),color:rGan+rRes<0?'#ef6b5e':'#4cc38a'},{l:'OPERACIONES',v:String(rTx.length),color:'#e8eaed'},{l:'PROMEDIO POR DÍA CON OPERACIONES',v:money(rGan/Math.max(1,perDay.filter(x=>x!==0).length)),color:'#e8eaed'}],
       modalOpen:S.modal,closeModal:()=>this.setState({modal:false}),form:F,on,tipoBtns,clientOpts:S.clients.filter(c=>!c.archivado||c.id===F.clienteId),quickClientOpen:!!S.quickClient,quickClientL:S.quickClient?'Cancelar':'+ Nuevo cliente',toggleQuickClient:()=>this.setState(s=>({quickClient:!s.quickClient,newClient:''})),ccLabel:'Billete cara chica (−'+S.ccDesc+'%)',f,saveOp,toast:S.toast
     };
